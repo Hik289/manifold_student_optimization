@@ -17,7 +17,8 @@ style.setup()
 LOG2, LOG256 = math.log(2.0), math.log(256.0)
 SHOW = ['lion', 'rmsprop', 'adam', 'adam_std', 'ours']      # SGD is off the scale at every step size
 RAW = 'results/raw'
-YLIM = (3.45, 4.45)
+YLIM = (3.45, 4.78)
+TEXT_NAME = {'adam_std': 'Adam on standardized data', 'sgdm': 'SGD with Nesterov momentum'}   # names inside a sentence
 
 
 
@@ -60,6 +61,16 @@ def reference(m):
 if __name__ == '__main__':
     G, CH = grid()
     fig, ax = plt.subplots(figsize=(style.COL, 1.78))
+    # top-edge markers (above the axes or diverged) that share a step size are spread apart in log x
+    edge = {}
+    for m in SHOW:
+        for lr, v, st in G.get(m, []):
+            if v is None or st.startswith('diverged') or v >= YLIM[1]:
+                edge.setdefault(round(math.log10(lr), 2), []).append(m)
+    def ex(m, lr):
+        ms_ = edge.get(round(math.log10(lr), 2), [m])
+        k = ms_.index(m) if m in ms_ else 0
+        return lr * 10 ** (0.075 * (k - (len(ms_) - 1) / 2))
     for m in SHOW:
         pts = G.get(m, [])
         fin = [(lr, v) for lr, v, st in pts if v is not None and not st.startswith('diverged')]
@@ -69,12 +80,12 @@ if __name__ == '__main__':
             x, y = zip(*fin)
             ax.plot(x, y, color=style.COLOR[m], lw=lw, zorder=z, label=style.MPL_NAME[m], marker='o', ms=ms,
                     markevery=[i for i, v in enumerate(y) if v < YLIM[1]])
-        TOP = YLIM[1] - 0.035
+        TOP = YLIM[1] - 0.04
         for lr, v in fin:                         # finished above the axes: triangle at the top edge
             if v >= YLIM[1]:
-                ax.plot([lr], [TOP], marker='^', color=style.COLOR[m], ms=3.2, zorder=z + 1)
+                ax.plot([ex(m, lr)], [TOP], marker='^', color=style.COLOR[m], ms=3.2, zorder=z + 1, clip_on=False)
         for lr in div:                            # diverged: cross at the top edge, as in Figure 4(d)
-            ax.plot([lr], [TOP], marker='x', color=style.COLOR[m], ms=3.4, mew=1.0, zorder=z + 1)
+            ax.plot([ex(m, lr)], [TOP], marker='x', color=style.COLOR[m], ms=3.4, mew=1.0, zorder=z + 1, clip_on=False)
         if m in CH and CH[m][1] is not None and CH[m][1] < YLIM[1]:
             ax.plot([CH[m][0]], [CH[m][1]], marker='o', ms=ms + 3.0, mfc='none', mec=style.COLOR[m], mew=0.8,
                     zorder=z)
@@ -130,7 +141,7 @@ if __name__ == '__main__':
     mac = [f'\\newcommand{{\\StepOursWorst}}{{{f"{ours_max:.3f}" if full and ours_max else QQ}}}',
            f'\\newcommand{{\\StepOursBest}}{{{f"{ours_min:.3f}" if full and ours_min else QQ}}}',
            f'\\newcommand{{\\StepOtherBest}}{{{f"{bo[0]:.3f}" if full and bo else QQ}}}',
-           f'\\newcommand{{\\StepOtherBestName}}{{{style.NAME[bo[1]] if full and bo else QQ}}}',
+           f'\\newcommand{{\\StepOtherBestName}}{{{TEXT_NAME.get(bo[1], style.NAME[bo[1]]) if full and bo else QQ}}}',
            f'\\newcommand{{\\StepGap}}{{{f"{100 * (bo[0] - ours_eta) / bo[0]:.1f}" if full and bo and ours_eta else QQ}}}']
     if bo and ours_eta:
         print(f'best baseline over the sweep: {bo[1]} {bo[0]:.3f}; ours at eta {ours_eta:.3f}; gap '

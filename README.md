@@ -163,6 +163,11 @@ needs a full pass over the data per step and overfits MNIST, and online EM diver
 </p>
 <p align="center"><i><b>Figure 5.</b> (a) Communality of every pixel in the components closest to four class means of MNIST. Adam, RMSprop and Adam on standardized data explain almost every pixel, background included, by the factors; EM and StudentizedAdam follow the image content. (b) Model variance over within-component data variance of the active pixels: 1 is calibrated.</i></p>
 
+<p align="center">
+  <img src="assets/results/step_sizes.png" width="60%" alt="Test bits per dimension on MNIST after 2000 epochs for step sizes from a tenth to ten times the selected step size of every gradient method">
+</p>
+<p align="center"><i><b>Figure 6.</b> Step sizes on MNIST: test bits per dimension after 2000 epochs from η/10 to 10η around the selected step size η of every gradient method (rings). Triangles: above the axis; crosses: diverged. Over the whole sweep the best baseline, Adam on standardized data at 3.706, stays 5.0% above StudentizedAdam at its selected step size (3.521).</i></p>
+
 ## 💻 Installation
 
 StudentizedAdam needs Python 3.10 or newer and PyTorch 2.1 or newer.
