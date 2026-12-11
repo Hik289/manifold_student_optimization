@@ -1,0 +1,16 @@
+runs/final/ablation/mnist/ours_unique.json studentizedadam.train_mfa --data mnist --method ours_unique --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277
+runs/final/ablation/mnist/ours_data.json studentizedadam.train_mfa --data mnist --method ours_data --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277
+runs/final/ablation/mnist/ours_row.json studentizedadam.train_mfa --data mnist --method ours_row --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277
+runs/final/ablation/mnist/ours_tau.json studentizedadam.train_mfa --data mnist --method ours_tau --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277
+runs/final/ablation/fmnist/ours_unique.json studentizedadam.train_mfa --data fmnist --method ours_unique --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277
+runs/final/ablation/fmnist/ours_data.json studentizedadam.train_mfa --data fmnist --method ours_data --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277
+runs/final/ablation/fmnist/ours_row.json studentizedadam.train_mfa --data fmnist --method ours_row --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277
+runs/final/ablation/fmnist/ours_tau.json studentizedadam.train_mfa --data fmnist --method ours_tau --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277
+runs/final/ablation/kmnist/ours_unique.json studentizedadam.train_mfa --data kmnist --method ours_unique --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277
+runs/final/ablation/kmnist/ours_data.json studentizedadam.train_mfa --data kmnist --method ours_data --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277
+runs/final/ablation/kmnist/ours_row.json studentizedadam.train_mfa --data kmnist --method ours_row --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277
+runs/final/ablation/kmnist/ours_tau.json studentizedadam.train_mfa --data kmnist --method ours_tau --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277
+runs/final/ablation/cifar10g/ours_unique.json studentizedadam.train_mfa --data cifar10g --method ours_unique --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277
+runs/final/ablation/cifar10g/ours_data.json studentizedadam.train_mfa --data cifar10g --method ours_data --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277
+runs/final/ablation/cifar10g/ours_row.json studentizedadam.train_mfa --data cifar10g --method ours_row --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277
+runs/final/ablation/cifar10g/ours_tau.json studentizedadam.train_mfa --data cifar10g --method ours_tau --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277

@@ -1,0 +1,27 @@
+# environments and credentials
+.venv/
+.env
+.env.*
+*.pem
+*.key
+*credentials*
+
+# Python and editor output
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.DS_Store
+
+# data sets, runs, logs and generated outputs
+data/*
+!data/README.md
+runs/
+analysis/out/
+analysis/results/raw/params/
+*.log
+*.lock
+*.pt
+*.pth

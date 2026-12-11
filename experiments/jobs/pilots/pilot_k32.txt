@@ -1,0 +1,45 @@
+runs/pilot2/fmnist_C20k32/adam_lr0.001.json studentizedadam.train_mfa --data fmnist --method adam --lr 0.001 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/fmnist_C20k32/adam_std_lr0.003.json studentizedadam.train_mfa --data fmnist --method adam_std --lr 0.003 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/fmnist_C20k32/adam_std_lr0.01.json studentizedadam.train_mfa --data fmnist --method adam_std --lr 0.01 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/fmnist_C20k32/em_lr0.json studentizedadam.train_mfa --data fmnist --method em --lr 0.0 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/fmnist_C20k32/ours_lf_lr0.01.json studentizedadam.train_mfa --data fmnist --method ours_lf --lr 0.01 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/fmnist_C20k32/ours_lr0.01.json studentizedadam.train_mfa --data fmnist --method ours --lr 0.01 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/adam_floor_lr0.003.json studentizedadam.train_mfa --data mnist --method adam --lr 0.003 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256 --sig_min 0.0011277
+runs/pilot2/mnist_C20k32/adam_floor_lr0.01.json studentizedadam.train_mfa --data mnist --method adam --lr 0.01 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256 --sig_min 0.0011277
+runs/pilot2/mnist_C20k32/adam_lr0.0003.json studentizedadam.train_mfa --data mnist --method adam --lr 0.0003 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/adam_lr0.001.json studentizedadam.train_mfa --data mnist --method adam --lr 0.001 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/adam_lr0.003.json studentizedadam.train_mfa --data mnist --method adam --lr 0.003 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/adam_std_floor_lr0.01.json studentizedadam.train_mfa --data mnist --method adam_std --lr 0.01 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256 --sig_min 0.00113
+runs/pilot2/mnist_C20k32/adam_std_lr0.003.json studentizedadam.train_mfa --data mnist --method adam_std --lr 0.003 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/adam_std_lr0.01.json studentizedadam.train_mfa --data mnist --method adam_std --lr 0.01 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/adam_std_lr0.03.json studentizedadam.train_mfa --data mnist --method adam_std --lr 0.03 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/em_fix_lr0.json studentizedadam.train_mfa --data mnist --method em --lr 0.0 --space raw --C 20 --k 32 --epochs 100 --eval_every 5 --bs 256 --sig_min 0.0011277
+runs/pilot2/mnist_C20k32/em_floor_lr0.json studentizedadam.train_mfa --data mnist --method em --lr 0.0 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256 --sig_min 0.00113
+runs/pilot2/mnist_C20k32/em_lr0.json studentizedadam.train_mfa --data mnist --method em --lr 0.0 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/lion_floor_lr0.001.json studentizedadam.train_mfa --data mnist --method lion --lr 0.001 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256 --sig_min 0.0011277
+runs/pilot2/mnist_C20k32/lion_floor_lr0.003.json studentizedadam.train_mfa --data mnist --method lion --lr 0.003 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256 --sig_min 0.0011277
+runs/pilot2/mnist_C20k32/lion_lr0.0003.json studentizedadam.train_mfa --data mnist --method lion --lr 0.0003 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/lion_lr0.001.json studentizedadam.train_mfa --data mnist --method lion --lr 0.001 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/oem_fix_lr0.6.json studentizedadam.train_mfa --data mnist --method oem --lr 0.6 --space raw --C 20 --k 32 --epochs 100 --eval_every 5 --bs 256 --sig_min 0.0011277
+runs/pilot2/mnist_C20k32/oem_fix_lr0.7.json studentizedadam.train_mfa --data mnist --method oem --lr 0.7 --space raw --C 20 --k 32 --epochs 100 --eval_every 5 --bs 256 --sig_min 0.0011277
+runs/pilot2/mnist_C20k32/oem_fix_lr0.85.json studentizedadam.train_mfa --data mnist --method oem --lr 0.85 --space raw --C 20 --k 32 --epochs 100 --eval_every 5 --bs 256 --sig_min 0.0011277
+runs/pilot2/mnist_C20k32/oem_floor_lr0.6.json studentizedadam.train_mfa --data mnist --method oem --lr 0.6 --space raw --C 20 --k 32 --epochs 100 --eval_every 5 --bs 256 --sig_min 0.0011277
+runs/pilot2/mnist_C20k32/oem_floor_lr0.7.json studentizedadam.train_mfa --data mnist --method oem --lr 0.7 --space raw --C 20 --k 32 --epochs 100 --eval_every 5 --bs 256 --sig_min 0.0011277
+runs/pilot2/mnist_C20k32/oem_floor_lr0.85.json studentizedadam.train_mfa --data mnist --method oem --lr 0.85 --space raw --C 20 --k 32 --epochs 100 --eval_every 5 --bs 256 --sig_min 0.0011277
+runs/pilot2/mnist_C20k32/oem_lr0.6.json studentizedadam.train_mfa --data mnist --method oem --lr 0.6 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/oem_lr0.7.json studentizedadam.train_mfa --data mnist --method oem --lr 0.7 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/ours_floor_lr0.01.json studentizedadam.train_mfa --data mnist --method ours --lr 0.01 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256 --sig_min 0.00113
+runs/pilot2/mnist_C20k32/ours_lf_floor_lr0.01.json studentizedadam.train_mfa --data mnist --method ours_lf --lr 0.01 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256 --sig_min 0.0011277
+runs/pilot2/mnist_C20k32/ours_lf_lr0.003.json studentizedadam.train_mfa --data mnist --method ours_lf --lr 0.003 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/ours_lf_lr0.01.json studentizedadam.train_mfa --data mnist --method ours_lf --lr 0.01 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/ours_lf_lr0.03.json studentizedadam.train_mfa --data mnist --method ours_lf --lr 0.03 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/ours_lr0.003.json studentizedadam.train_mfa --data mnist --method ours --lr 0.003 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/ours_lr0.01.json studentizedadam.train_mfa --data mnist --method ours --lr 0.01 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/ours_lr0.03.json studentizedadam.train_mfa --data mnist --method ours --lr 0.03 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/rmsprop_floor_lr0.0003.json studentizedadam.train_mfa --data mnist --method rmsprop --lr 0.0003 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256 --sig_min 0.0011277
+runs/pilot2/mnist_C20k32/rmsprop_lr0.0001.json studentizedadam.train_mfa --data mnist --method rmsprop --lr 0.0001 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/rmsprop_lr0.0003.json studentizedadam.train_mfa --data mnist --method rmsprop --lr 0.0003 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/rmsprop_lr0.001.json studentizedadam.train_mfa --data mnist --method rmsprop --lr 0.001 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/sgdm_lr0.0001.json studentizedadam.train_mfa --data mnist --method sgdm --lr 0.0001 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C20k32/sgdm_lr0.001.json studentizedadam.train_mfa --data mnist --method sgdm --lr 0.001 --space raw --C 20 --k 32 --epochs 100 --eval_every 10 --bs 256
+runs/pilot2/mnist_C50k8/ours_lr0.01.json studentizedadam.train_mfa --data mnist --method ours --lr 0.01 --space raw --C 50 --k 8 --epochs 100 --eval_every 10 --bs 256

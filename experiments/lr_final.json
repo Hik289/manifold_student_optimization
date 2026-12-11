@@ -1,0 +1,15 @@
+{
+ "ours": 0.01,
+ "ours_lf": 0.01,
+ "adam_std": 0.01,
+ "em": 0,
+ "rmsprop": 0.0003,
+ "sgdm": 0.0001,
+ "adam": 0.003,
+ "lion": 0.001,
+ "oem": 0.85,
+ "ours_unique": 0.01,
+ "ours_data": 0.01,
+ "ours_row": 0.01,
+ "ours_tau": 0.01
+}

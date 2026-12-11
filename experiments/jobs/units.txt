@@ -1,0 +1,15 @@
+runs/final/units_r1/mnist/ours.json studentizedadam.train_mfa --data mnist --method ours --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277 --scale_range 1
+runs/final/units_r1/mnist/adam_std.json studentizedadam.train_mfa --data mnist --method adam_std --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277 --scale_range 1
+runs/final/units_r1/mnist/adam.json studentizedadam.train_mfa --data mnist --method adam --lr 0.003 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277 --scale_range 1
+runs/final/units_r1/mnist/rmsprop.json studentizedadam.train_mfa --data mnist --method rmsprop --lr 0.0003 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277 --scale_range 1
+runs/final/units_r1/mnist/lion.json studentizedadam.train_mfa --data mnist --method lion --lr 0.001 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277 --scale_range 1
+runs/final/units_r2/mnist/ours.json studentizedadam.train_mfa --data mnist --method ours --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277 --scale_range 2
+runs/final/units_r2/mnist/adam_std.json studentizedadam.train_mfa --data mnist --method adam_std --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277 --scale_range 2
+runs/final/units_r2/mnist/adam.json studentizedadam.train_mfa --data mnist --method adam --lr 0.003 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277 --scale_range 2
+runs/final/units_r2/mnist/rmsprop.json studentizedadam.train_mfa --data mnist --method rmsprop --lr 0.0003 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277 --scale_range 2
+runs/final/units_r2/mnist/lion.json studentizedadam.train_mfa --data mnist --method lion --lr 0.001 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277 --scale_range 2
+runs/final/units_r3/mnist/ours.json studentizedadam.train_mfa --data mnist --method ours --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277 --scale_range 3
+runs/final/units_r3/mnist/adam_std.json studentizedadam.train_mfa --data mnist --method adam_std --lr 0.01 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277 --scale_range 3
+runs/final/units_r3/mnist/adam.json studentizedadam.train_mfa --data mnist --method adam --lr 0.003 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277 --scale_range 3
+runs/final/units_r3/mnist/rmsprop.json studentizedadam.train_mfa --data mnist --method rmsprop --lr 0.0003 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277 --scale_range 3
+runs/final/units_r3/mnist/lion.json studentizedadam.train_mfa --data mnist --method lion --lr 0.001 --space raw --C 20 --k 32 --epochs 2000 --eval_every 20 --bs 256 --sig_min 0.0011277 --scale_range 3

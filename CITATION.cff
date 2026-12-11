@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: If you use this repository, please cite it using the metadata below.
+title: 'StudentizedAdam: Unit-Free Adaptive Optimization of Factor Models'
+type: software
+authors:
+- name: The StudentizedAdam authors
+repository-code: https://github.com/Hik289/manifold_student_optimization
+license: MIT
+version: 1.0.0
+keywords:
+- optimization
+- adaptive methods
+- factor analysis
+- mixtures of factor analyzers
+- Fisher information
+- EM algorithm
