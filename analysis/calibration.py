@@ -5,7 +5,7 @@ responsibilities of the test images, the responsibility-weighted variance v_ci o
 and compares it with the model variance Sigma_ii = |lambda_i|^2 + sigma_i^2 and the communality h_i^2. A pair
 (c, i) is "constant" when the pixel varies within the component by less than 4/256 (v_ci < (4/256)^2 / 12 * 12 =
 (4/256)^2: four gray levels), and "active" otherwise. Saves data/calibration_<ds>.npz (summary numbers and the
-communality maps of the components closest to four class means) for fig_calibration.py and the tables.
+communality maps of the components closest to four class means) and out/calibration_summary.json.
 Run from analysis/ (needs torch and torchvision):  python3 calibration.py mnist fmnist
 """
 import sys, os, json
@@ -82,38 +82,24 @@ def main(ds):
               open(f'results/calibration_{ds}.json', 'w'), indent=1)
 
 
-def fmt(x):
-    if x >= 100:
-        return f"{x:,.0f}".replace(',', '{,}')
-    if x >= 10:
-        return f"{x:.0f}"
-    if x >= 1.5:
-        return f"{x:.1f}"
-    return f"{x:.2f}"
-
-
-def write_macros():
-    """Numbers quoted in the text: \\Cal<Method> = median model/data variance ratio of active pixels (MNIST), etc."""
-    mac = []
-    for ds, key in [('mnist', ''), ('fmnist', 'Fashion')]:
+def write_summary():
+    """Median model/data variance ratio of the active pixels, median communality of the constant pixels and median
+    loading norm of the active pixels per method, and the units ratios of the StudentizedAdam fit, per data set."""
+    out = {}
+    for ds in ('mnist', 'fmnist'):
         p = f'results/calibration_{ds}.json'
         if not os.path.exists(p):
             continue
         J = json.load(open(p))
-        for m, d in J.items():
-            name = ''.join(w.title() for w in m.split('_'))
-            mac.append(f"\\newcommand{{\\Cal{key}{name}}}{{{fmt(d['ratio_act_med'])}}}")
-            mac.append(f"\\newcommand{{\\Hconst{key}{name}}}{{{d['h2_const_med']:.2f}}}")
-            mac.append(f"\\newcommand{{\\Lam{key}{name}}}{{{d['lam_act_med']:.2f}}}")
+        out[ds] = {m: {k: d[k] for k in ('ratio_act_med', 'h2_const_med', 'lam_act_med') if k in d} for m, d in J.items()}
         if 'ours' in J:
-            mac.append(f"\\newcommand{{\\Rcomp{key}}}{{{fmt(J['ours']['R_comp_med'])}}}")
-            mac.append(f"\\newcommand{{\\Rmix{key}}}{{{fmt(J['ours']['Rmix_med'])}}}")
-            mac.append(f"\\newcommand{{\\RmixMax{key}}}{{{fmt(J['ours']['Rmix_max'])}}}")
-    open('out/calibration_macros.tex', 'w').write('\n'.join(mac) + '\n')
-    print('\n'.join(mac))
+            out[ds]['units_ratio'] = {k: J['ours'][k] for k in ('R_comp_med', 'Rmix_med', 'Rmix_max') if k in J['ours']}
+    os.makedirs('out', exist_ok=True)
+    json.dump(out, open('out/calibration_summary.json', 'w'), indent=1)
+    print(json.dumps(out, indent=1))
 
 
 if __name__ == '__main__':
     for ds in sys.argv[1:]:
         main(ds)
-    write_macros()
+    write_summary()

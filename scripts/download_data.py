@@ -1,4 +1,4 @@
-"""Download the six image data sets of the paper with torchvision into $STUDENTIZEDADAM_DATA (default ./data).
+"""Download the six image data sets of the experiments with torchvision into $STUDENTIZEDADAM_DATA (default ./data).
 
     python scripts/download_data.py                      # all six
     python scripts/download_data.py mnist fmnist         # some of them

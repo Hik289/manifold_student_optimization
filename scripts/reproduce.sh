@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Run one family of experiments of the paper.
-#   bash scripts/reproduce.sh main      --gpus 0,1 --per-gpu 4   # Table 1: 6 data sets x 9 optimizers, 2000 epochs
+# Run one family of experiments.
+#   bash scripts/reproduce.sh main      --gpus 0,1 --per-gpu 4   # main comparison: 6 data sets x 9 optimizers, 2000 epochs
 #   bash scripts/reproduce.sh ablation  --gpus 0,1               # ablations on MNIST and Fashion-MNIST
 #   bash scripts/reproduce.sh units     --gpus 0,1               # MNIST with pixels rescaled by 10^U(-r,r)
 #   bash scripts/reproduce.sh lr        --gpus 0,1               # step sizes eta/10 ... 10 eta on MNIST

@@ -1,5 +1,5 @@
 """The Fisher information in studentized coordinates: it depends on the standardized loadings B only, and its
-loading block has the closed-form spectrum of the paper (Theorem 2.1)."""
+loading block has the closed-form spectrum."""
 import itertools
 
 import torch

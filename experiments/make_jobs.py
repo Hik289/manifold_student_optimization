@@ -1,4 +1,4 @@
-"""Write the job lists of the final 2000-epoch runs of the paper (experiments/jobs/*.txt).
+"""Write the job lists of the final 2000-epoch runs of the experiments (experiments/jobs/*.txt).
 
 One line per run: <out.json> <python module> <arguments>. Every run fits a mixture of factor analyzers with C=20
 components and k=32 factors to dequantized pixels in [0,1], with unique standard deviations floored at the
@@ -34,7 +34,7 @@ LR_GRID = {'ours': [1e-3, 3e-3, 3e-2, 1e-1], 'adam': [3e-4, 1e-3, 1e-2, 3e-2], '
 
 
 families = {
-    'main': [job('main', ds, m) for ds in DATA for m in MAIN],                       # Table 1
+    'main': [job('main', ds, m) for ds in DATA for m in MAIN],                       # main comparison
     'ablation': [job('ablation', ds, m) for ds in ('mnist', 'fmnist', 'kmnist', 'cifar10g') for m in ABL],
     # heterogeneous units: pixel j rescaled by 10^U(-r, r) (log-Jacobian added back to the likelihood)
     'units': [job(f'units_r{r}', 'mnist', m, f' --scale_range {r}') for r in (1, 2, 3)

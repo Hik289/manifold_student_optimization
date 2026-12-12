@@ -9,7 +9,8 @@ Run from analysis/:  python3 units_ratio.py
 import json
 import numpy as np
 from ptload import load
-from style import DATASETS
+DATASETS = [('mnist', 'MNIST'), ('fmnist', 'Fashion-MNIST'), ('kmnist', 'KMNIST'), ('usps', 'USPS'),
+            ('cifar10g', 'CIFAR-10'), ('svhng', 'SVHN')]
 
 METHODS = ['adam', 'rmsprop', 'lion', 'sgdm', 'adam_std', 'oem', 'em', 'ours', 'ours_lf']
 

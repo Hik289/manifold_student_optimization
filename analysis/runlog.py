@@ -1,11 +1,11 @@
-"""Read a training log (runs/<family>/<data>/<method>.json) the same way in every table and figure.
+"""Read a training log (runs/<family>/<data>/<method>.json) the same way in every summary.
 
 An evaluation is valid when its training, validation and test likelihoods are finite and none exceeds the bound that
 the floor on the unique standard deviations allows. With sigma_i >= sigma_min in the units of pixel i, every component
 has det Sigma_c >= det Psi_c >= prod_i sigma_i^2, so the mixture density is at most (2 pi)^{-d/2} prod_i sigma_i^{-1}
 and the negative log-likelihood per dimension of the original pixels is at least -1/2 log(2 pi) - log sigma_min (the
 log-Jacobian of rescaled pixels cancels against the floor, which is set in the units of each pixel). A run counts as
-diverged from its first invalid evaluation, and its entry is the best validation epoch before that, as in Table 2.
+diverged from its first invalid evaluation, and its entry is the best validation epoch before that.
 
 Over all runs this rule changes one entry: Adam at r = 3 of the units sweep, whose single-precision Woodbury
 evaluation at epoch 80 returns a likelihood about 11 nats per dimension above the bound; the run returns NaN at

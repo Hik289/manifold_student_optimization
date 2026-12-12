@@ -52,7 +52,7 @@ class StudentizedAdam:
             ``L`` (C,d,k) and ``e`` (C,d) (log unique standard deviations) that require gradients.
         lr: step size; every entry of a step moves by at most about ``lr`` unique standard deviations.
         betas, eps: Adam's moment rates and damping.
-        units: ``'sigma'`` (unique standard deviations, the method of the paper), ``'tau'`` (partial standard
+        units: ``'sigma'`` (unique standard deviations, the default), ``'tau'`` (partial standard
             deviations) or ``'data'`` (fixed units ``data_units``, which equals Adam on standardized data).
         mean_frame: ``'gen'`` moves the mean along the unique and the factor directions, ``'unique'`` only along
             the unique directions.

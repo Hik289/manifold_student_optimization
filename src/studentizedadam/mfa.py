@@ -101,7 +101,7 @@ class MFA(torch.nn.Module):
     def init_kmeans(self, X, iters=10, n_init=1, loading_scale=0.1, std_floor=1e-3, generator=None):
         """k-means++ seeding and Lloyd steps on X (best of n_init restarts by within-cluster sum of squares); small
         random loadings; unique standard deviations equal to the standard deviations of the data. With n_init=1
-        this is the initialization of the paper."""
+        this is the initialization of the experiments."""
         C, d, k = self.L.shape
         g = generator if generator is not None else torch.Generator().manual_seed(3)
         Z = X.to(self.mu.dtype)

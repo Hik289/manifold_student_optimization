@@ -5,7 +5,6 @@
     <a href="#-installation"><img alt="PyTorch 2.1+" src="https://img.shields.io/badge/PyTorch-2.1%2B-EE4C2C?logo=pytorch&logoColor=white"></a>
     <a href="https://github.com/Hik289/manifold_student_optimization/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/Hik289/manifold_student_optimization/actions/workflows/ci.yml/badge.svg"></a>
     <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-green.svg"></a>
-    <a href="#-citation"><img alt="Paper: ICML 2027 (under review)" src="https://img.shields.io/badge/Paper-ICML%202027%20(under%20review)-4B6EAF.svg"></a>
     <a href="#-reproducing-the-experiments"><img alt="Runs: 2000 epochs" src="https://img.shields.io/badge/Runs-2000%20epochs-6f42c1.svg"></a>
   </p>
   <p>Official code for <b>StudentizedAdam</b>, an Adam-type optimizer for factor analyzers and mixtures of factor analyzers<br>that measures every step in the unique standard deviations of the model itself.</p>
@@ -40,16 +39,16 @@
 | **Method** | `StudentizedAdam`: Adam in studentized coordinates $`\mathrm d\mu=S\omega+\Lambda\zeta,\ \mathrm d\Lambda=S\beta,\ \mathrm de=\epsilon`$ ($`S=\mathrm{diag}(\sigma)`$) of every component; $`O(dk)`$ extra operations per component, no matrix inversion beyond the likelihood. |
 | **Key quantity** | The standardized loadings $`B=S^{-1}\Lambda`$. They fix the communalities $`h_i^2=\lVert b_i\rVert^2/(1+\lVert b_i\rVert^2)`$, the signal-to-noise ratios $`s_j`$ of the factors and the whole Fisher information in studentized coordinates. |
 | **Evidence** | Single runs of 2000 epochs of a 20-component, 32-factor mixture on 6 image data sets: StudentizedAdam is the best gradient-based optimizer on every one. It reaches the best validation likelihood of any other within 5–40 epochs instead of 800–2000, ends 0.4–5.1% lower in test bits per dimension, and stays calibrated where Adam-type optimizers inflate the factor variances by orders of magnitude. |
-| **What is included** | The installable package, the training code of every run with its job list, the logged results of all runs, the scripts that turn them into the figures and tables of the paper, and tests that check the theory numerically. |
+| **What is included** | The installable package, the training code of every run with its job list, the logged results of all runs, a script that summarizes them, and tests that check the theory numerically. |
 | **Fast check** | `python -m pytest tests -q` (18 tests, a few seconds) and `python examples/quickstart.py` (CPU, about 10 s). |
 | **Full reproduction** | `bash scripts/reproduce.sh <family>`, then `bash analysis/run_all.sh`. |
 
 ## 🧩 Method
 
 <p align="center">
-  <img src="assets/studentizedadam_overview.png" width="100%" alt="One StudentizedAdam iteration on a factor-analyzer component: the frame gradient, the Adam moments in studentized coordinates and the step in units of the current unique standard deviations; below, the unique standard deviations of one MNIST component, one step of Adam and of StudentizedAdam measured in standard deviations, and the guarantees of the paper">
+  <img src="assets/studentizedadam_overview.png" width="100%" alt="One StudentizedAdam iteration on a factor-analyzer component: the frame gradient, the Adam moments in studentized coordinates and the step in units of the current unique standard deviations; below, the unique standard deviations of one MNIST component, one step of Adam and of StudentizedAdam measured in standard deviations, and the guarantees of the method">
 </p>
-<p align="center"><i><b>Figure 2.</b> One StudentizedAdam iteration on a factor-analyzer component. Top: frame gradient (1), Adam moments in studentized coordinates (2) and a step in units of the current unique standard deviations (3). Bottom: the unique standard deviations of one MNIST component, one step of Adam and of StudentizedAdam in units of those standard deviations, and the guarantees proved in the paper.</i></p>
+<p align="center"><i><b>Figure 2.</b> One StudentizedAdam iteration on a factor-analyzer component. Top: frame gradient (1), Adam moments in studentized coordinates (2) and a step in units of the current unique standard deviations (3). Bottom: the unique standard deviations of one MNIST component, one step of Adam and of StudentizedAdam in units of those standard deviations, and the guarantees of the method.</i></p>
 
 **The model.** A factor analyzer with $`k<d`$ factors has mean $`\mu`$, loadings $`\Lambda\in\mathbb R^{d\times k}`$
 and log unique standard deviations $`e`$, with $`S=\mathrm{diag}(e^{e})`$ and covariance $`\Sigma=\Lambda\Lambda^\top+S^2`$.
@@ -100,7 +99,6 @@ factor within $`e^{\pm c\eta}`$, so every iterate is a valid model for every ste
 
 ## 📐 Theory at a Glance
 
-The paper states and proves every result in its appendix (about 200 pages, one relation per line);
 [`tests/test_geometry.py`](tests/test_geometry.py) checks the information identities numerically. Here $`R`$ is the units
 ratio $`\max_i\sigma_i/\min_i\sigma_i`$, $`s_j`$ the signal-to-noise ratios of the factors and $`\rho_j^2=s_j/(1+s_j)`$.
 
@@ -143,8 +141,8 @@ data after 100 epochs and reused for every data set.
 gets there first: it reaches the best validation likelihood that any other gradient method attains in 2000 epochs
 within the first 5 to 40 epochs (Figure 3). Its final lead is largest on MNIST and Fashion-MNIST, where the unique
 standard deviations of one component span two orders of magnitude (units ratio $`R\approx10^2`$), and smallest on
-the natural images ($`R\approx5`$), as the theory predicts. Full-batch EM, which the paper shows to be a studentized
-method itself, remains a strong reference: it fits better than StudentizedAdam on five data sets, by 0.2–1.5%, but it
+the natural images ($`R\approx5`$), as the theory predicts. Full-batch EM, itself a studentized method, remains a
+strong reference: it fits better than StudentizedAdam on five data sets, by 0.2–1.5%, but it
 needs a full pass over the data per step and overfits MNIST, and online EM diverges on three of the six data sets.
 
 <p align="center">
@@ -247,14 +245,14 @@ test NLL per dimension  planted model  -1.8013
 
 | Name | What it is |
 | :-- | :-- |
-| `StudentizedAdam(params, lr, betas, eps, units, mean_frame, load_v, z_v, load_factor)` | the optimizer; the defaults are the method of the paper, the options give its variants and ablations |
-| `make_optimizer(name, P, lr)` | every optimizer of the paper by name (`ours`, `adam`, `rmsprop`, `lion`, `sgdm`, `adam_std`, `ours_tau`, `ours_lf`, ...; see `OPTIMIZERS`) |
+| `StudentizedAdam(params, lr, betas, eps, units, mean_frame, load_v, z_v, load_factor)` | the optimizer; the defaults are StudentizedAdam as described above, the options give its variants and ablations |
+| `make_optimizer(name, P, lr)` | every optimizer of the experiments by name (`ours`, `adam`, `rmsprop`, `lion`, `sgdm`, `adam_std`, `ours_tau`, `ours_lf`, ...; see `OPTIMIZERS`) |
 | `MFA(d, n_components, n_factors)` | a mixture of factor analyzers as a module, with `log_prob`, `communalities`, `unique_std` and `init_kmeans` |
 | `mfa_loglik`, `comp_logpdf`, `responsibilities` | log-densities through the Woodbury identity, $`O(dk^2)`$ per component and observation |
 | `partial_std`, `communalities` | partial (anti-image) standard deviations $`\tau_i`$ and communalities $`h_i^2`$ |
 | `estep_stats`, `mstep`, `OnlineEM` | full-batch EM and online EM (Cappé and Moulines) for mixtures of factor analyzers |
 | `studentizedadam.train_mfa` | the training script of every image experiment |
-| `studentizedadam.planted_sgd` | the planted factor models of the theory section |
+| `studentizedadam.planted_sgd` | the planted factor models |
 
 </details>
 
@@ -266,7 +264,7 @@ test NLL per dimension  planted model  -1.8013
 python scripts/download_data.py                    # writes data/ (or $STUDENTIZEDADAM_DATA)
 ```
 
-**Runs.** Every run of the paper is one line of a job list in `experiments/jobs/`. `scripts/reproduce.sh` runs one family,
+**Runs.** Every run is one line of a job list in `experiments/jobs/`. `scripts/reproduce.sh` runs one family,
 several jobs at a time per GPU, and writes one JSON record (arguments and curves) and the fitted parameters per run to
 `runs/`:
 
@@ -284,15 +282,19 @@ bash scripts/reproduce.sh pilots   --gpus 0,1               # step-size selectio
 
 One run of the main table takes about an hour on a shared GPU (2000 epochs of MNIST); online EM takes about eight.
 
-**Figures and tables.** The logged results of all runs of the paper are in `analysis/results/`;
-`analysis/run_all.sh` turns them into the figures and tables of the paper (in `analysis/out/`). Copy your own `runs/`
-into `analysis/results/raw/` to analyse new runs.
+**Summaries.** The logged results of all runs are in `analysis/results/raw/`: `final/` holds the main comparison,
+the MNIST and Fashion-MNIST ablations and the logit runs, `v2_kmeans/` the units sweep, the step sizes, the number of
+factors and the KMNIST and CIFAR-10 ablations, `v2_ppca/` the PPCA start, `planted/` the planted models and
+`pilot1/`, `pilot2/` the step-size pilots (`final/units_r*` is an earlier units sweep). `analysis/run_all.sh` writes
+one table of test bits per dimension per family to `analysis/out/summary.md`, and, given the fitted parameters, the
+calibration, per-image and conditioning summaries. Copy your own `runs/` into `analysis/results/raw/` to summarize
+new runs.
 
 ```bash
 bash analysis/run_all.sh
 ```
 
-| Family | Job list | Runs | Hardware | Paper |
+| Family | Job list | Runs | Hardware | Result |
 | :-- | :-- | --: | :-- | :-- |
 | Main comparison | `main.txt` | 54 | GPU | Table 1, validation curves |
 | Ablations | `ablation.txt` | 16 | GPU | ablation table |
@@ -312,7 +314,7 @@ python -m pytest tests -q
 
 The tests check the Woodbury log-density, the partial standard deviations and Guttman's ordering against dense linear
 algebra; that the Fisher information in studentized coordinates does not change under a change of units, equals its
-closed form in $`B`$, and that its loading block has the spectrum of the paper; that StudentizedAdam and its variants
+closed form in $`B`$, and that its loading block has its closed-form spectrum; that StudentizedAdam and its variants
 commute exactly with $`x\mapsto Dx+c`$ while Adam does not; that a first step moves every coordinate by at most
 $`\eta`$ standard deviations; and that EM increases the likelihood.
 
@@ -321,7 +323,7 @@ $`\eta`$ standard deviations; and that EM increases the likelihood.
 ```text
 .
 ├── src/studentizedadam/        # the package
-│   ├── optim.py                #   StudentizedAdam, Lion and every optimizer of the paper by name
+│   ├── optim.py                #   StudentizedAdam, Lion and every optimizer of the experiments by name
 │   ├── mfa.py                  #   Woodbury log-density, partial standard deviations, communalities, MFA module
 │   ├── em.py                   #   full-batch EM and online EM
 │   ├── data.py                 #   the six image data sets, dequantized on the fly
@@ -332,13 +334,14 @@ $`\eta`$ standard deviations; and that EM increases the likelihood.
 │   ├── make_jobs.py
 │   ├── runner.py
 │   └── lr_final.json
-├── analysis/                   # figures, tables and quoted numbers from the logged results
-│   ├── results/                #   logged results of every run of the paper
+├── analysis/                   # summaries of the logged results
+│   ├── results/                #   logged results of every run
+│   ├── summarize.py            #   one table of test bits per dimension per family
 │   └── run_all.sh
 ├── scripts/                    # download_data.py, reproduce.sh
 ├── examples/quickstart.py
 ├── tests/
-├── assets/                     # README figures and the script that draws the intuition figure
+├── assets/                     # README figures
 ├── data/README.md              # expected layout of the data sets
 ├── pyproject.toml
 └── requirements.txt
@@ -350,23 +353,25 @@ $`\eta`$ standard deviations; and that EM increases the likelihood.
   minibatches in the same order. The unique standard deviations of every method are floored at the dequantization noise
   $`1/(256\sqrt{12})`$. Step sizes are chosen on validation data, and the test likelihood is read at the best validation
   epoch.
-- **Single runs.** As in the paper, every setting is run once, and a gap of more than 3% counts as an effect;
+- **Single runs.** Every setting is run once, and a gap of more than 3% counts as an effect;
   differences of a few tenths of a percent may lie within the variation between runs.
 - **Records.** Each run writes its arguments and its full training history to one JSON file; the files in
-  `analysis/results/` are the records of the runs reported in the paper.
+  `analysis/results/` are the records of the runs reported above.
 - **Determinism.** The job lists fix every argument of every run. CPU runs repeat exactly; GPU runs can differ in the
   last digits because of nondeterministic kernels.
 - **Not tracked.** Data sets, fitted parameters (`*.pt`) and logs are not part of the repository.
 
 ## 📝 Citation
 
+If you use this code, please cite the repository (see [`CITATION.cff`](CITATION.cff)):
+
 ```bibtex
-@inproceedings{studentizedadam2027,
-  title     = {StudentizedAdam: Unit-Free Adaptive Optimization of Factor Models},
-  author    = {Anonymous},
-  booktitle = {Submitted to the International Conference on Machine Learning (ICML)},
-  year      = {2027},
-  note      = {Under review}
+@software{studentizedadam,
+  title   = {StudentizedAdam: Unit-Free Adaptive Optimization of Factor Models},
+  author  = {{The StudentizedAdam authors}},
+  url     = {https://github.com/Hik289/manifold_student_optimization},
+  version = {1.0.0},
+  year    = {2026}
 }
 ```
 

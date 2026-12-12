@@ -1,7 +1,6 @@
 """Distribution of the per-image test bits per dimension of the final mixtures (MNIST and Fashion-MNIST), and the
 largest standard deviation that any component assigns to rarely inked pixels. Explains why full-batch EM has a good
-median but a poor mean test likelihood. Writes data/tail_<ds>.json, out/tail_macros.tex (MNIST numbers
-quoted in Section 5) and out/tail_table.tex (appendix table).
+median but a poor mean test likelihood. Writes results/tail_<ds>.json.
 Run from analysis/ (needs torch and torchvision):  python3 tail_stats.py mnist fmnist
 """
 import sys, os, json, math
@@ -10,7 +9,6 @@ import torch, torchvision
 
 sys.path.insert(0, '../src')
 from studentizedadam.mfa import mfa_loglik
-import style
 
 DATA = os.environ.get('STUDENTIZEDADAM_DATA', '../data')
 METHODS = ['adam', 'rmsprop', 'lion', 'sgdm', 'adam_std', 'oem', 'em', 'ours']
@@ -57,61 +55,3 @@ def run(ds):
 
 
 res = {ds: run(ds) for ds in (sys.argv[1:] or ['mnist'])}
-mac = []
-WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
-f2 = lambda x: f'{x:.3f}'
-f1 = lambda x: f'{x:.1f}' if x < 100 else f'{x:.0f}'
-for ds, dk in [('mnist', ''), ('fmnist', 'Fashion')]:
-    if ds not in res:
-        continue
-    R = res[ds]
-    for m, key in [('em', 'Em'), ('ours', 'Ours'), ('adam_std', 'AdamStd')]:
-        if m in R:
-            mac += [f"\\newcommand{{\\TailMed{dk}{key}}}{{{f2(R[m]['median'])}}}",
-                    f"\\newcommand{{\\TailQ{dk}{key}}}{{{f1(R[m]['q999'])}}}",
-                    f"\\newcommand{{\\TailMax{dk}{key}}}{{{f1(R[m]['max'])}}}",
-                    f"\\newcommand{{\\TailRare{dk}{key}}}{{{R[m]['rare_sd']:.3f}}}",
-                    f"\\newcommand{{\\TrainFinal{dk}{key}}}{{{R[m]['train_final']:.3f}}}"]
-    for m, key in [('adam', 'Adam'), ('rmsprop', 'Rmsprop'), ('lion', 'Lion'), ('adam_std', 'AdamStd')]:
-        if m in R:
-            mac.append(f"\\newcommand{{\\Dead{dk}{key}}}{{{WORDS[R[m]['dead']] if R[m]['dead'] <= 10 else R[m]['dead']}}}")
-    if 'lion' in R:
-        mac.append(f"\\newcommand{{\\LionLogSigma{dk}}}{{{R['lion']['emax']:.0f}}}")
-    if 'em' in R:
-        mac.append(f"\\newcommand{{\\WorstRare{dk}Em}}{{{(WORDS[:10] + ['all ten'])[R['em']['worst10_rare']]}}}")
-        mac.append(f"\\newcommand{{\\FracRare{dk}}}{{{100 * R['em']['frac_rare']:.1f}}}")
-open('out/tail_macros.tex', 'w').write('\n'.join(mac) + '\n')
-rows = []
-for ds, name in [('mnist', 'MNIST'), ('fmnist', 'Fashion-MNIST')]:
-    if ds not in res:
-        continue
-    rows.append(r'\rowcolor{groupbg}\multicolumn{9}{@{}>{\bandLR}l@{}}{\textit{\,' + name + r'}}\\')
-    for m in [m for m in METHODS if m in res[ds]]:
-        v = res[ds][m]
-        cells = [f"{v['mean']:.3f}", f"{v['trim']:.3f}", f"{v['median']:.3f}", f"{v['q99']:.2f}",
-                 f"{v['q999']:.1f}", f"{v['max']:.1f}", '--' if v['rare_sd'] is None else f"{v['rare_sd']:.3f}",
-                 str(v['dead'])]
-        rows.append((r'\rowcolor{oursbg} ' if m == 'ours' else '') + style.NAME[m] + ' & ' + ' & '.join(cells) + r'\\')
-tex = r"""\begin{table*}[h]
-\setlength{\abovecaptionskip}{2pt}
-\caption{\textbf{Per-image test bits per dimension} of the mixtures after $2000$ epochs: mean (it differs from
-Table~\ref{tab:main}, which reports the epoch of best validation likelihood, for the methods that overfit), mean
-without the worst $1\%$ of the test images, and quantiles. Rare-pixel sd: the largest model standard deviation that a
-live component (weight above $10^{-3}$) assigns to a pixel inked in fewer than $0.1\%$ of the training images, median
-over these pixels. Dead: components of weight below $10^{-3}$.}
-\label{tab:tail}
-\centering
-\small
-\colortables
-\setlength{\tabcolsep}{6pt}
-\begin{tabular}{@{}>{\bandL}lccccccc>{\bandR}c@{}}
-\toprule
-\rowcolor{headbg} Optimizer & mean & trimmed mean & median & $99\%$ & $99.9\%$ & max & rare-pixel sd & dead\\
-\midrule
-""" + '\n'.join(rows) + r"""
-\bottomrule
-\end{tabular}
-\end{table*}
-"""
-open('out/tail_table.tex', 'w').write(tex)
-print('\n'.join(mac))
