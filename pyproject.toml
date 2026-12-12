@@ -3,9 +3,9 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "studentizedadam"
+name = "adaunit"
 version = "1.0.0"
-description = "StudentizedAdam: adaptive optimization of factor analyzers in studentized coordinates"
+description = "AdaUnit: adaptive optimization of factor analyzers in frame coordinates"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
@@ -17,7 +17,7 @@ test = ["pytest>=7"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["studentizedadam*"]
+include = ["adaunit*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

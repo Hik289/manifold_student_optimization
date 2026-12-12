@@ -1,5 +1,5 @@
 <div align="center">
-  <h1>StudentizedAdam: Unit-Free Adaptive Optimization of Factor Models</h1>
+  <h1>AdaUnit: Unit-Free Adaptive Optimization of Factor Models</h1>
   <p>
     <a href="#-installation"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white"></a>
     <a href="#-installation"><img alt="PyTorch 2.1+" src="https://img.shields.io/badge/PyTorch-2.1%2B-EE4C2C?logo=pytorch&logoColor=white"></a>
@@ -7,7 +7,7 @@
     <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-green.svg"></a>
     <a href="#-reproducing-the-experiments"><img alt="Runs: 2000 epochs" src="https://img.shields.io/badge/Runs-2000%20epochs-6f42c1.svg"></a>
   </p>
-  <p>Official code for <b>StudentizedAdam</b>, an Adam-type optimizer for factor analyzers and mixtures of factor analyzers<br>that measures every step in the unique standard deviations of the model itself.</p>
+  <p>Official code for <b>AdaUnit</b>, an Adam-type optimizer for factor analyzers and mixtures of factor analyzers<br>that measures every step in the unique standard deviations of the model itself.</p>
   <p>
     <a href="#-method"><img alt="Method" src="https://img.shields.io/badge/Method-1d8a4a?style=for-the-badge"></a>
     <a href="#-theory-at-a-glance"><img alt="Theory" src="https://img.shields.io/badge/Theory-e0861a?style=for-the-badge"></a>
@@ -20,25 +20,25 @@
 
 > Factor analysis does not depend on the units of the variables, but Adam does: its step moves every parameter by
 > about the same raw amount, which is ten standard deviations of a nearly constant background pixel and a few
-> hundredths of one of a stroke pixel. **StudentizedAdam** runs Adam in **studentized coordinates**: as a studentized
-> residual is divided by an estimated standard deviation, every change of a mean or a loading is divided by the
-> model's current unique standard deviation of its variable, separately in every mixture component. The Fisher
+> hundredths of one of a stroke pixel. **AdaUnit** runs Adam in the **units of the model**: every change of a
+> mean or a loading is divided by the model's current unique standard deviation of its variable, separately in every
+> mixture component. The Fisher
 > information then depends on the standardized loadings only, EM and online EM become unit-step and stochastic gradient
 > descent, and the optimizer commutes with every change of units of the data.
 
 <p align="center">
-  <img src="assets/studentizedadam_intuition.png" width="100%" alt="Three panels joined by arrows. (1) Pixels live on different scales: the mean and the log-scale unique standard deviations of one MNIST component; background pixels have sigma about 1e-3, stroke pixels about 0.25, a units ratio of about 226. (2) Fixed units fail: one raw step of Adam is 10 standard deviations of a background pixel and 0.04 of a stroke pixel, and standardized data uses one ruler per pixel, too coarse where the pixel is background and too fine where it is stroke. (3) StudentizedAdam: the step of every component is measured in its own unique standard deviations, so the loss contours of all components are round; the Fisher information depends on B only, EM is unit-step descent in the same coordinates, and the optimizer commutes with every rescaling of the data.">
+  <img src="assets/adaunit_intuition.png" width="100%" alt="Three panels joined by arrows. (1) Pixels live on different scales: the mean and the log-scale unique standard deviations of one MNIST component; background pixels have sigma about 1e-3, stroke pixels about 0.25, a units ratio of about 226. (2) Fixed units fail: one raw step of Adam is 10 standard deviations of a background pixel and 0.04 of a stroke pixel, and standardized data uses one ruler per pixel, too coarse where the pixel is background and too fine where it is stroke. (3) AdaUnit: the step of every component is measured in its own unique standard deviations, so the loss contours of all components are round; the Fisher information depends on B only, EM is unit-step descent in the same coordinates, and the optimizer commutes with every rescaling of the data.">
 </p>
-<p align="center"><i><b>Figure 1. Why studentize.</b> (1) Within one MNIST component the unique standard deviations span a ratio of about 226. (2) One raw step of Adam is 10 standard deviations of a background pixel and 0.04 of a stroke pixel, and standardizing the data cannot fit a pixel that is background in one component and stroke in another. (3) StudentizedAdam measures every step in the unique standard deviations of its own component.</i></p>
+<p align="center"><i><b>Figure 1. Why units matter.</b> (1) Within one MNIST component the unique standard deviations span a ratio of about 226. (2) One raw step of Adam is 10 standard deviations of a background pixel and 0.04 of a stroke pixel, and standardizing the data cannot fit a pixel that is background in one component and stroke in another. (3) AdaUnit measures every step in the unique standard deviations of its own component.</i></p>
 
 ## 📌 At a Glance
 
 | | |
 | :-- | :-- |
-| **Problem** | Fit a Gaussian factor analyzer $`x=\mu+\Lambda z+\Psi^{1/2}\varepsilon`$, or a mixture of them, by minibatch optimization when the unique standard deviations $`\sigma_i=\Psi_{ii}^{1/2}`$ of the variables span orders of magnitude, as for the background and stroke pixels of an image. |
-| **Method** | `StudentizedAdam`: Adam in studentized coordinates $`\mathrm d\mu=S\omega+\Lambda\zeta,\ \mathrm d\Lambda=S\beta,\ \mathrm de=\epsilon`$ ($`S=\mathrm{diag}(\sigma)`$) of every component; $`O(dk)`$ extra operations per component, no matrix inversion beyond the likelihood. |
-| **Key quantity** | The standardized loadings $`B=S^{-1}\Lambda`$. They fix the communalities $`h_i^2=\lVert b_i\rVert^2/(1+\lVert b_i\rVert^2)`$, the signal-to-noise ratios $`s_j`$ of the factors and the whole Fisher information in studentized coordinates. |
-| **Evidence** | Single runs of 2000 epochs of a 20-component, 32-factor mixture on 6 image data sets: StudentizedAdam is the best gradient-based optimizer on every one. It reaches the best validation likelihood of any other within 5–40 epochs instead of 800–2000, ends 0.4–5.1% lower in test bits per dimension, and stays calibrated where Adam-type optimizers inflate the factor variances by orders of magnitude. |
+| **Problem** | Fit a Gaussian factor analyzer $`x=\mu+\Lambda z+S\varepsilon`$ with $`S=\mathrm{diag}(\sigma)`$, or a mixture of them, by minibatch optimization when the unique standard deviations $`\sigma_i`$ of the variables span orders of magnitude, as for the background and stroke pixels of an image. |
+| **Method** | `AdaUnit`: Adam in frame coordinates $`\mathrm d\mu=S\omega+\Lambda\zeta,\ \mathrm d\Lambda=S\beta,\ \mathrm de=\epsilon`$ ($`S=\mathrm{diag}(\sigma)`$) of every component; $`O(dk)`$ extra operations per component, no matrix inversion beyond the likelihood. |
+| **Key quantity** | The standardized loadings $`B=S^{-1}\Lambda`$. They fix the communalities $`h_i^2=\lVert b_i\rVert^2/(1+\lVert b_i\rVert^2)`$, the signal-to-noise ratios $`s_j`$ of the factors and the whole Fisher information in frame coordinates. |
+| **Evidence** | Single runs of 2000 epochs of a 20-component, 32-factor mixture on 6 image data sets: AdaUnit is the best gradient-based optimizer on every one. It reaches the best validation likelihood of any other within 5–40 epochs instead of 800–2000, ends 0.4–5.1% lower in test bits per dimension, and stays calibrated where Adam-type optimizers inflate the factor variances by orders of magnitude. |
 | **What is included** | The installable package, the training code of every run with its job list, the logged results of all runs, a script that summarizes them, and tests that check the theory numerically. |
 | **Fast check** | `python -m pytest tests -q` (18 tests, a few seconds) and `python examples/quickstart.py` (CPU, about 10 s). |
 | **Full reproduction** | `bash scripts/reproduce.sh <family>`, then `bash analysis/run_all.sh`. |
@@ -46,16 +46,16 @@
 ## 🧩 Method
 
 <p align="center">
-  <img src="assets/studentizedadam_overview.png" width="100%" alt="One StudentizedAdam iteration on a factor-analyzer component: the frame gradient, the Adam moments in studentized coordinates and the step in units of the current unique standard deviations; below, the unique standard deviations of one MNIST component, one step of Adam and of StudentizedAdam measured in standard deviations, and the guarantees of the method">
+  <img src="assets/adaunit_overview.png" width="100%" alt="One AdaUnit iteration on a factor-analyzer component: the frame gradient, the Adam moments in frame coordinates and the step in units of the current unique standard deviations; below, the unique standard deviations of one MNIST component, one step of Adam and of AdaUnit measured in standard deviations, and the guarantees of the method">
 </p>
-<p align="center"><i><b>Figure 2.</b> One StudentizedAdam iteration on a factor-analyzer component. Top: frame gradient (1), Adam moments in studentized coordinates (2) and a step in units of the current unique standard deviations (3). Bottom: the unique standard deviations of one MNIST component, one step of Adam and of StudentizedAdam in units of those standard deviations, and the guarantees of the method.</i></p>
+<p align="center"><i><b>Figure 2.</b> One AdaUnit iteration on a factor-analyzer component. Top: frame gradient (1), Adam moments in frame coordinates (2) and a step in units of the current unique standard deviations (3). Bottom: the unique standard deviations of one MNIST component, one step of Adam and of AdaUnit in units of those standard deviations, and the guarantees of the method.</i></p>
 
 **The model.** A factor analyzer with $`k<d`$ factors has mean $`\mu`$, loadings $`\Lambda\in\mathbb R^{d\times k}`$
 and log unique standard deviations $`e`$, with $`S=\mathrm{diag}(e^{e})`$ and covariance $`\Sigma=\Lambda\Lambda^\top+S^2`$.
 A change of units $`x\mapsto Dx+c`$ maps $`(\mu,\Lambda,e)`$ to $`(D\mu+c,\,D\Lambda,\,e+\log\delta)`$ and changes nothing
 else: the communalities, the standardized loadings $`B=S^{-1}\Lambda`$ and the likelihood (up to $`\log\det D`$) stay put.
 
-**Studentized coordinates.** Every displacement of a component is measured in its own unique standard deviations,
+**Frame coordinates.** Every displacement of a component is measured in its own unique standard deviations,
 
 ```math
 \mathrm d\mu=S\,\omega+\Lambda\,\zeta,\qquad \mathrm d\Lambda=S\,\beta,\qquad \mathrm de=\epsilon,
@@ -73,8 +73,8 @@ G(B)\bigl[(\omega,\beta,\epsilon)\bigr]=\omega^\top\widetilde\Sigma^{-1}\omega
 
 and the complete-data information of EM is the constant $`\mathrm{diag}(I,I,2I)`$.
 
-**One update.** For a minibatch gradient $`(g_\mu,g_\Lambda,g_e)`$ of the negative log-likelihood, StudentizedAdam pulls
-the gradient back to studentized coordinates, keeps Adam's moments there, and maps the step back with the frame of the
+**One update.** For a minibatch gradient $`(g_\mu,g_\Lambda,g_e)`$ of the negative log-likelihood, AdaUnit pulls
+the gradient back to frame coordinates, keeps Adam's moments there, and maps the step back with the frame of the
 current iterate:
 
 ```math
@@ -89,7 +89,7 @@ A mixture runs this for every component with the responsibility-weighted gradien
 logits. Every entry of a step moves by at most about $`\eta`$ unique standard deviations, and $`\sigma_i`$ changes by a
 factor within $`e^{\pm c\eta}`$, so every iterate is a valid model for every step size.
 
-| | Adam | Adam on standardized data | EM / online EM | **StudentizedAdam** |
+| | Adam | Adam on standardized data | EM / online EM | **AdaUnit** |
 | :-- | :-: | :-: | :-: | :-: |
 | Step measured in | raw units | one fixed unit per variable | unique s.d. of each component | **unique s.d. of each component** |
 | Commutes with $`x\mapsto Dx+c`$ | ❌ | ✅ | ✅ | ✅ |
@@ -104,13 +104,13 @@ ratio $`\max_i\sigma_i/\min_i\sigma_i`$, $`s_j`$ the signal-to-noise ratios of t
 
 | Result | Statement (informal) | What it means for the optimizer |
 | :-- | :-- | :-- |
-| **Unit-free information** | in studentized coordinates the Fisher information depends on $`B`$ only; the loading block has the eigenvalues $`0,\ \frac{s_j}{1+s_j},\ \frac{2s_j}{(1+s_j)^2},\ \frac{s_j+s_l}{(1+s_j)(1+s_l)}`$, all at most one | step sizes mean the same thing for every variable, data set and unit system |
-| **Raw coordinates** | the raw mean block has condition number at least $`R^2(1-h^2_{\max})`$; in the frame it is $`1+s_1`$ | Adam faces the square of the units ratio, StudentizedAdam does not |
-| **EM is a frame method** | $`G=G_{\mathrm c}-G_{\mathrm{mis}}`$ with $`G_{\mathrm c}=\mathrm{diag}(I,I,2I)`$; near a solution an EM step is a unit gradient step in the frame | StudentizedAdam adds adaptive moments to the coordinates EM already uses |
+| **Unit-free information** | in frame coordinates the Fisher information depends on $`B`$ only; the loading block has the eigenvalues $`0,\ \frac{s_j}{1+s_j},\ \frac{2s_j}{(1+s_j)^2},\ \frac{s_j+s_l}{(1+s_j)(1+s_l)}`$, all at most one | step sizes mean the same thing for every variable, data set and unit system |
+| **Raw coordinates** | the raw mean block has condition number at least $`R^2(1-h^2_{\max})`$; in the frame it is $`1+s_1`$ | Adam faces the square of the units ratio, AdaUnit does not |
+| **EM is a frame method** | $`G=G_{\mathrm c}-G_{\mathrm{mis}}`$ with $`G_{\mathrm c}=\mathrm{diag}(I,I,2I)`$; near a solution an EM step is a unit gradient step in the frame | AdaUnit adds adaptive moments to the coordinates EM already uses |
 | **Parameter expansion** | along the latent directions $`\zeta,\Gamma`$ the information ratios are $`\rho_j^2,\rho_j^4\to1`$, against $`\frac1{1+s_j},\frac{2s_j}{(1+s_j)^2}\to0`$ in the plain frame | why the mean also moves along the factors |
 | **Equivariance** | the iterates commute with $`x\mapsto Dx+c`$, permutations and sign flips of the variables | no unit system of the data is preferred |
 | **Units cost steps** | raw sign descent needs $`\Omega(R)`$ steps on a planted problem; the frame needs $`(U+3\Delta+2)/\eta`$, independent of $`R`$ | the gap grows linearly with the units ratio |
-| **Mixtures** | any fixed rescaling of the data leaves a units spread at least $`R_{\mathrm{mix}}`$ between components; the frames leave $`1`$ | standardizing the data cannot replace studentized coordinates |
+| **Mixtures** | any fixed rescaling of the data leaves a units spread at least $`R_{\mathrm{mix}}`$ between components; the frames leave $`1`$ | standardizing the data cannot replace frame coordinates |
 | **Convergence** | $`\frac1T\sum_t\mathbb E\lVert\hat g(\theta_t)\rVert^2=O(\ln(1+G_\infty^2/\epsilon)/\sqrt T)`$ with unit-free constants | the usual nonconvex rate of Adam, in units the model defines |
 | **Statistics** | $`\sqrt n\,w^\star(\hat\theta_n)\Rightarrow\mathcal N(0,G(B^\star)^+)`$; closed-form standard errors of $`e_i`$ and $`h_i^2`$ | the coordinates of the optimizer are those of the standard errors |
 
@@ -131,46 +131,46 @@ data after 100 epochs and reused for every data set.
 | Lion | 4.147 | 5.000 | 6.177 | 5.136 | 6.716 | 5.610 |
 | SGD (Nesterov) | 5.656 | 7.391 | 7.906 | 7.425 | 7.292 | 6.678 |
 | Adam, standardized data | 3.708 | 4.932 | 6.153 | 5.052 | 6.691 | 5.423 |
-| **StudentizedAdam (ours)** | **3.521** | **4.696** | **5.953** | **4.853** | **6.667** | **5.349** |
+| **AdaUnit (ours)** | **3.521** | **4.696** | **5.953** | **4.853** | **6.667** | **5.349** |
 | *Gain over the best baseline* | *+5.1%* | *+3.2%* | *+1.5%* | *+2.4%* | *+0.4%* | *+1.1%* |
 | *EM-type methods, for reference* | | | | | | |
 | Online EM | 3.714 | 4.704 † | 5.989 | 4.827 | 6.686 † | 5.464 † |
 | EM (full batch) | 3.995 | 4.662 | 5.943 | 4.831 | 6.572 | 5.272 |
 
-**What the table shows.** StudentizedAdam is the best of the six adaptive gradient methods on every data set, and it
+**What the table shows.** AdaUnit is the best of the six adaptive gradient methods on every data set, and it
 gets there first: it reaches the best validation likelihood that any other gradient method attains in 2000 epochs
 within the first 5 to 40 epochs (Figure 3). Its final lead is largest on MNIST and Fashion-MNIST, where the unique
 standard deviations of one component span two orders of magnitude (units ratio $`R\approx10^2`$), and smallest on
-the natural images ($`R\approx5`$), as the theory predicts. Full-batch EM, itself a studentized method, remains a
-strong reference: it fits better than StudentizedAdam on five data sets, by 0.2–1.5%, but it
+the natural images ($`R\approx5`$), as the theory predicts. Full-batch EM, which moves in the same frame, remains a
+strong reference: it fits better than AdaUnit on five data sets, by 0.2–1.5%, but it
 needs a full pass over the data per step and overfits MNIST, and online EM diverges on three of the six data sets.
 
 <p align="center">
   <img src="assets/results/validation_curves.png" width="100%" alt="Validation bits per dimension during training for every optimizer on six data sets">
 </p>
-<p align="center"><i><b>Figure 3.</b> Validation bits per dimension during training (epochs on a log scale). Dots: epochs of best validation likelihood; dashed: best value of the other gradient methods; triangles: first epoch at which StudentizedAdam reaches it.</i></p>
+<p align="center"><i><b>Figure 3.</b> Validation bits per dimension during training (epochs on a log scale). Dots: epochs of best validation likelihood; dashed: best value of the other gradient methods; triangles: first epoch at which AdaUnit reaches it.</i></p>
 
 <p align="center">
   <img src="assets/results/units_and_strong_factors.png" width="100%" alt="Excess loss against the units ratio, the units ratio between two components and the communality on planted problems, and the test bits per dimension on MNIST with rescaled pixels">
 </p>
-<p align="center"><i><b>Figure 4.</b> (a–c) Planted factor models: the excess loss of raw optimizers grows by three orders of magnitude with the units ratio, standardizing the data fails when two components live in different units, and strong factors slow every method without latent mixing. (d) MNIST with pixel $`i`$ multiplied by $`10^{u_i}`$, $`u_i\sim\mathrm U[-r,r]`$, from the same start in the new units: the test bits per dimension of StudentizedAdam move by at most 0.002 up to $`r=3`$, those of Adam rise by 45% at $`r=2`$, and Adam, RMSprop and Lion all diverge at $`r=3`$ (crosses).</i></p>
+<p align="center"><i><b>Figure 4.</b> (a–c) Planted factor models: the excess loss of raw optimizers grows by three orders of magnitude with the units ratio, standardizing the data fails when two components live in different units, and strong factors slow every method without latent mixing. (d) MNIST with pixel $`i`$ multiplied by $`10^{u_i}`$, $`u_i\sim\mathrm U[-r,r]`$, from the same start in the new units: the test bits per dimension of AdaUnit move by at most 0.002 up to $`r=3`$, those of Adam rise by 45% at $`r=2`$, and Adam, RMSprop and Lion all diverge at $`r=3`$ (crosses).</i></p>
 
 
 <p align="center">
   <img src="assets/results/communality_and_variance.png" width="100%" alt="Communality of every pixel in four MNIST components for every optimizer, and the distribution of model variance over data variance of the active pixels">
 </p>
-<p align="center"><i><b>Figure 5.</b> (a) Communality of every pixel in the components closest to four class means of MNIST. Adam, RMSprop and Adam on standardized data explain almost every pixel, background included, by the factors; EM and StudentizedAdam follow the image content. (b) Model variance over within-component data variance of the active pixels: 1 is calibrated.</i></p>
+<p align="center"><i><b>Figure 5.</b> (a) Communality of every pixel in the components closest to four class means of MNIST. Adam, RMSprop and Adam on standardized data explain almost every pixel, background included, by the factors; EM and AdaUnit follow the image content. (b) Model variance over within-component data variance of the active pixels: 1 is calibrated.</i></p>
 
 <p align="center">
   <img src="assets/results/step_sizes.png" width="60%" alt="Test bits per dimension on MNIST after 2000 epochs for step sizes from a tenth to ten times the selected step size of every gradient method">
 </p>
-<p align="center"><i><b>Figure 6.</b> Step sizes on MNIST: test bits per dimension after 2000 epochs from η/10 to 10η around the selected step size η of every gradient method (rings). Triangles: above the axis; crosses: diverged. Over the whole sweep the best baseline, Adam on standardized data at 3.706, stays 5.0% above StudentizedAdam at its selected step size (3.521).</i></p>
+<p align="center"><i><b>Figure 6.</b> Step sizes on MNIST: test bits per dimension after 2000 epochs from η/10 to 10η around the selected step size η of every gradient method (rings). Triangles: above the axis; crosses: diverged. Over the whole sweep the best baseline, Adam on standardized data at 3.706, stays 5.0% above AdaUnit at its selected step size (3.521).</i></p>
 
-<p align="center"><b>Table 2.</b> Ablations: test bits per dimension of StudentizedAdam (first row) and change of each variant against it (positive: worse).</p>
+<p align="center"><b>Table 2.</b> Ablations: test bits per dimension of AdaUnit (first row) and change of each variant against it (positive: worse).</p>
 
 | Variant | MNIST | Fashion-MNIST | KMNIST | CIFAR-10 (gray) |
 | :-- | :-: | :-: | :-: | :-: |
-| **StudentizedAdam** | **3.521** | **4.696** | **5.953** | **6.667** |
+| **AdaUnit** | **3.521** | **4.696** | **5.953** | **6.667** |
 | without the factor directions $`\zeta`$ of the mean | +0.4% | −0.1% | 0.0% | 0.0% |
 | fixed data units instead of $`\sigma`$ | **+5.6%** | **+5.1%** | **+3.4%** | +0.4% |
 | rotation-invariant second moments | 0.0% | +0.2% | +0.2% | 0.0% |
@@ -182,11 +182,11 @@ wherever the units ratio is large; the other design choices change the likelihoo
 <p align="center">
   <img src="assets/results/number_of_factors.png" width="62%" alt="Test bits per dimension against the number of factors per component on MNIST and KMNIST">
 </p>
-<p align="center"><i><b>Figure 7.</b> Number of factors per component on MNIST and KMNIST (2000 epochs each). StudentizedAdam is the best gradient method at every k, and its lead grows with k (MNIST: from 0.3% at k=8 to 5.6% at k=64).</i></p>
+<p align="center"><i><b>Figure 7.</b> Number of factors per component on MNIST and KMNIST (2000 epochs each). AdaUnit is the best gradient method at every k, and its lead grows with k (MNIST: from 0.3% at k=8 to 5.6% at k=64).</i></p>
 
 ## 💻 Installation
 
-StudentizedAdam needs Python 3.10 or newer and PyTorch 2.1 or newer.
+AdaUnit needs Python 3.10 or newer and PyTorch 2.1 or newer.
 
 ```bash
 git clone https://github.com/Hik289/manifold_student_optimization.git
@@ -206,16 +206,16 @@ python -m pip install -e ".[experiments]"
 
 ## 🚀 Quick Start
 
-`StudentizedAdam` updates a mixture of factor analyzers given as an `MFA` module (or as a dict of the tensors `a`, `mu`,
+`AdaUnit` updates a mixture of factor analyzers given as an `MFA` module (or as a dict of the tensors `a`, `mu`,
 `L`, `e`), like any optimizer: `zero_grad`, `backward`, `step`.
 
 ```python
 import torch
-from studentizedadam import MFA, StudentizedAdam
+from adaunit import MFA, AdaUnit
 
 X = torch.rand(10000, 784)                         # your data, one row per observation
 model = MFA(d=784, n_components=20, n_factors=32).init_kmeans(X)
-opt = StudentizedAdam(model, lr=1e-2)              # a step moves each variable by about lr unique standard deviations
+opt = AdaUnit(model, lr=1e-2)              # a step moves each variable by about lr unique standard deviations
 
 for step in range(1000):
     xb = X[torch.randint(len(X), (256,))]
@@ -236,7 +236,7 @@ python examples/quickstart.py
 ```text
 test NLL per dimension  planted model  -1.8013
                         Adam           -1.6016
-                        StudentizedAdam -1.7980
+                        AdaUnit        -1.7980
 ```
 
 <details>
@@ -245,14 +245,14 @@ test NLL per dimension  planted model  -1.8013
 
 | Name | What it is |
 | :-- | :-- |
-| `StudentizedAdam(params, lr, betas, eps, units, mean_frame, load_v, z_v, load_factor)` | the optimizer; the defaults are StudentizedAdam as described above, the options give its variants and ablations |
+| `AdaUnit(params, lr, betas, eps, units, mean_frame, load_v, z_v, load_factor)` | the optimizer; the defaults are AdaUnit as described above, the options give its variants and ablations |
 | `make_optimizer(name, P, lr)` | every optimizer of the experiments by name (`ours`, `adam`, `rmsprop`, `lion`, `sgdm`, `adam_std`, `ours_tau`, `ours_lf`, ...; see `OPTIMIZERS`) |
 | `MFA(d, n_components, n_factors)` | a mixture of factor analyzers as a module, with `log_prob`, `communalities`, `unique_std` and `init_kmeans` |
 | `mfa_loglik`, `comp_logpdf`, `responsibilities` | log-densities through the Woodbury identity, $`O(dk^2)`$ per component and observation |
 | `partial_std`, `communalities` | partial (anti-image) standard deviations $`\tau_i`$ and communalities $`h_i^2`$ |
 | `estep_stats`, `mstep`, `OnlineEM` | full-batch EM and online EM (Cappé and Moulines) for mixtures of factor analyzers |
-| `studentizedadam.train_mfa` | the training script of every image experiment |
-| `studentizedadam.planted_sgd` | the planted factor models |
+| `adaunit.train_mfa` | the training script of every image experiment |
+| `adaunit.planted_sgd` | the planted factor models |
 
 </details>
 
@@ -261,7 +261,7 @@ test NLL per dimension  planted model  -1.8013
 **Data.** All six data sets are downloaded by torchvision; CIFAR-10 and SVHN are converted to gray levels:
 
 ```bash
-python scripts/download_data.py                    # writes data/ (or $STUDENTIZEDADAM_DATA)
+python scripts/download_data.py                    # writes data/ (or $ADAUNIT_DATA)
 ```
 
 **Runs.** Every run is one line of a job list in `experiments/jobs/`. `scripts/reproduce.sh` runs one family,
@@ -303,8 +303,8 @@ bash analysis/run_all.sh
 | Number of factors | `k.txt` | 24 | GPU | $`k\in\{8,16,64\}`$ |
 | PPCA start | `ppca.txt` | 54 | GPU | initialization from per-component PPCA |
 | Logit space | `logit.txt` | 3 | GPU | logit-space comparison |
-| Planted models | `planted.txt` | 19 | CPU | units ratio, two components, strong factors |
-| Step-size pilots | `pilots/pilot_k8.txt`, `pilots/pilot_k32.txt` | 113 | GPU | step sizes, pilot tables |
+| Planted models | `planted.txt` | 21 | CPU | units ratio, two components, strong factors |
+| Step-size pilots | `pilots/pilot_k8.txt`, `pilots/pilot_k32.txt` | 119 | GPU | step sizes, pilot tables |
 
 ## ✅ Tests
 
@@ -313,8 +313,8 @@ python -m pytest tests -q
 ```
 
 The tests check the Woodbury log-density, the partial standard deviations and Guttman's ordering against dense linear
-algebra; that the Fisher information in studentized coordinates does not change under a change of units, equals its
-closed form in $`B`$, and that its loading block has its closed-form spectrum; that StudentizedAdam and its variants
+algebra; that the Fisher information in frame coordinates does not change under a change of units, equals its
+closed form in $`B`$, and that its loading block has its closed-form spectrum; that AdaUnit and its variants
 commute exactly with $`x\mapsto Dx+c`$ while Adam does not; that a first step moves every coordinate by at most
 $`\eta`$ standard deviations; and that EM increases the likelihood.
 
@@ -322,8 +322,8 @@ $`\eta`$ standard deviations; and that EM increases the likelihood.
 
 ```text
 .
-├── src/studentizedadam/        # the package
-│   ├── optim.py                #   StudentizedAdam, Lion and every optimizer of the experiments by name
+├── src/adaunit/        # the package
+│   ├── optim.py                #   AdaUnit, Lion and every optimizer of the experiments by name
 │   ├── mfa.py                  #   Woodbury log-density, partial standard deviations, communalities, MFA module
 │   ├── em.py                   #   full-batch EM and online EM
 │   ├── data.py                 #   the six image data sets, dequantized on the fly
@@ -366,9 +366,9 @@ $`\eta`$ standard deviations; and that EM increases the likelihood.
 If you use this code, please cite the repository (see [`CITATION.cff`](CITATION.cff)):
 
 ```bibtex
-@software{studentizedadam,
-  title   = {StudentizedAdam: Unit-Free Adaptive Optimization of Factor Models},
-  author  = {{The StudentizedAdam authors}},
+@software{adaunit,
+  title   = {AdaUnit: Unit-Free Adaptive Optimization of Factor Models},
+  author  = {{The AdaUnit authors}},
   url     = {https://github.com/Hik289/manifold_student_optimization},
   version = {1.0.0},
   year    = {2026}

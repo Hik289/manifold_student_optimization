@@ -1,13 +1,13 @@
 """Image data sets as uint8 matrices, dequantized on the fly: x = (pixel + u) / 256 with u ~ U(0, 1).
 
-The data are downloaded by torchvision into $STUDENTIZEDADAM_DATA (default: ./data).
+The data are downloaded by torchvision into $ADAUNIT_DATA (default: ./data).
 """
 import os
 import numpy as np
 import torch
 import torchvision
 
-ROOT = os.environ.get('STUDENTIZEDADAM_DATA', os.path.join(os.getcwd(), 'data'))
+ROOT = os.environ.get('ADAUNIT_DATA', os.path.join(os.getcwd(), 'data'))
 
 
 def _tv(name, train):

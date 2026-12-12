@@ -1,7 +1,7 @@
 """EM and online EM for mixtures of factor analyzers."""
 import torch
 
-from studentizedadam import MFA, OnlineEM, estep_stats, mfa_loglik, mstep
+from adaunit import MFA, OnlineEM, estep_stats, mfa_loglik, mstep
 
 torch.set_default_dtype(torch.float64)
 

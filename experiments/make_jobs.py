@@ -25,7 +25,7 @@ def job(tag, ds, m, extra='', space=None, lr=None, name=None, k=32):
     fix = FIX if space is None else FIX.replace('--space raw', f'--space {space}').replace(' --sig_min 0.0011277', '')
     fix = fix.replace('--k 32', f'--k {k}')
     lr = LR[m] if lr is None else lr
-    return (f"runs/final/{tag}/{ds}/{name or m}.json studentizedadam.train_mfa --data {ds} --method {m} --lr {lr:g} "
+    return (f"runs/final/{tag}/{ds}/{name or m}.json adaunit.train_mfa --data {ds} --method {m} --lr {lr:g} "
             f"{fix}{extra}")
 
 

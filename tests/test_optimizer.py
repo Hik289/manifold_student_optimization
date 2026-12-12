@@ -1,10 +1,10 @@
-"""StudentizedAdam: exact equivariance under changes of units (Adam is not), step bounds, and descent."""
+"""AdaUnit: exact equivariance under changes of units (Adam is not), step bounds, and descent."""
 import math
 
 import pytest
 import torch
 
-from studentizedadam import MFA, OPTIMIZERS, StudentizedAdam, make_optimizer, mfa_loglik
+from adaunit import MFA, OPTIMIZERS, AdaUnit, make_optimizer, mfa_loglik
 
 torch.set_default_dtype(torch.float64)
 
@@ -39,7 +39,7 @@ def transformed(P, delta, c):
 
 
 @pytest.mark.parametrize('method', ['ours', 'ours_tau', 'ours_unique', 'ours_row', 'ours_lf'])
-def test_studentizedadam_commutes_with_changes_of_units(method):
+def test_adaunit_commutes_with_changes_of_units(method):
     X = planted()
     P0 = {kk: v.detach() for kk, v in MFA(8, 2, 2).init_kmeans(X).param_dict().items()}
     g = torch.Generator().manual_seed(1)
@@ -65,7 +65,7 @@ def test_first_step_moves_every_coordinate_by_at_most_lr_standard_deviations():
     m = MFA(8, 2, 2).init_kmeans(X)
     P = m.param_dict()
     mu0, e0, sig0 = P['mu'].detach().clone(), P['e'].detach().clone(), torch.exp(P['e'].detach())
-    opt = StudentizedAdam(m, lr=0.1, mean_frame='unique')
+    opt = AdaUnit(m, lr=0.1, mean_frame='unique')
     loss = -m.log_prob(X[:256]).mean()
     loss.backward()
     opt.step()
@@ -73,7 +73,7 @@ def test_first_step_moves_every_coordinate_by_at_most_lr_standard_deviations():
     assert torch.all(((P['mu'].detach() - mu0) / sig0).abs() <= 0.1 * (1 + 1e-6))
 
 
-def test_studentizedadam_beats_adam_with_heterogeneous_units():
+def test_adaunit_beats_adam_with_heterogeneous_units():
     X = planted(n=4000, units_ratio=1e3, seed=3)
     Xtr, Xte = X[:3000], X[3000:]
     P0 = {kk: v.detach() for kk, v in MFA(8, 2, 2).init_kmeans(Xtr).param_dict().items()}

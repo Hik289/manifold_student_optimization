@@ -1,5 +1,5 @@
-"""Condition numbers of the mean block for the live components of the final StudentizedAdam MNIST mixture: raw
-coordinates (the Fisher information of the mean is Sigma^{-1}, so kappa = kappa(Sigma)) against studentized coordinates
+"""Condition numbers of the mean block for the live components of the final AdaUnit MNIST mixture: raw
+coordinates (the Fisher information of the mean is Sigma^{-1}, so kappa = kappa(Sigma)) against frame coordinates
 (kappa(G_omega omega) = 1 + s_1). Writes out/conditioning.json with the medians over the live components.
 Run from analysis/:  python3 conditioning.py
 """
@@ -19,7 +19,7 @@ for c in range(P['L'].shape[0]):
     B = L / sig[:, None]
     frame.append(1 + torch.linalg.eigvalsh(B.T @ B)[-1].item())
 kr, kf = float(np.median(raw)), float(np.median(frame))
-out = {'kappa_raw_median': kr, 'kappa_studentized_median': kf, 'ratio': kr / kf, 'live_components': len(raw)}
+out = {'kappa_raw_median': kr, 'kappa_frame_median': kf, 'ratio': kr / kf, 'live_components': len(raw)}
 os.makedirs('out', exist_ok=True)
 json.dump(out, open('out/conditioning.json', 'w'), indent=1)
 print(json.dumps(out, indent=1))

@@ -13,9 +13,9 @@ import numpy as np
 import torch, torchvision
 
 sys.path.insert(0, '../src')
-from studentizedadam.mfa import responsibilities
+from adaunit.mfa import responsibilities
 
-DATA = os.environ.get('STUDENTIZEDADAM_DATA', '../data')
+DATA = os.environ.get('ADAUNIT_DATA', '../data')
 METHODS = ['adam', 'rmsprop', 'lion', 'sgdm', 'adam_std', 'oem', 'em', 'ours', 'ours_lf']
 CLASSES = {'mnist': (0, 1, 3, 7), 'fmnist': (0, 1, 7, 8)}     # fmnist: T-shirt, trouser, sneaker, bag
 
@@ -84,7 +84,7 @@ def main(ds):
 
 def write_summary():
     """Median model/data variance ratio of the active pixels, median communality of the constant pixels and median
-    loading norm of the active pixels per method, and the units ratios of the StudentizedAdam fit, per data set."""
+    loading norm of the active pixels per method, and the units ratios of the AdaUnit fit, per data set."""
     out = {}
     for ds in ('mnist', 'fmnist'):
         p = f'results/calibration_{ds}.json'

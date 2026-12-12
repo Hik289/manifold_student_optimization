@@ -1,4 +1,4 @@
-"""Download the six image data sets of the experiments with torchvision into $STUDENTIZEDADAM_DATA (default ./data).
+"""Download the six image data sets of the experiments with torchvision into $ADAUNIT_DATA (default ./data).
 
     python scripts/download_data.py                      # all six
     python scripts/download_data.py mnist fmnist         # some of them
@@ -7,7 +7,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))
-from studentizedadam import data as D  # noqa: E402
+from adaunit import data as D  # noqa: E402
 
 names = sys.argv[1:] or ['mnist', 'fmnist', 'kmnist', 'usps', 'cifar10g', 'svhng']
 for n in names:

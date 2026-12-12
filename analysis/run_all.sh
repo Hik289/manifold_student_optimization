@@ -10,6 +10,6 @@ if [ -d results/raw/params/main ]; then
   python units_ratio.py                 # units ratio and live components of the fitted mixtures
   python calibration.py mnist fmnist    # communalities and model/data variance ratios
   python tail_stats.py mnist fmnist     # per-image test likelihoods
-  python conditioning.py                # condition numbers in raw and studentized coordinates
+  python conditioning.py                # condition numbers in raw and frame coordinates
 fi
 echo "outputs in analysis/out/"

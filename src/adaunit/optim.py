@@ -1,6 +1,6 @@
 """Optimizers for Gaussian factor models and mixtures of factor analyzers.
 
-StudentizedAdam runs Adam in the studentized coordinates (the uniqueness frame) of every component:
+AdaUnit runs Adam in the frame coordinates (the uniqueness frame) of every component:
 
     d mu = sigma * omega + Lambda zeta,    d Lambda = diag(sigma) beta,    d e = epsilon,
 
@@ -44,11 +44,11 @@ class _Moments:
         return mh / (vh.sqrt() + self.eps)
 
 
-class StudentizedAdam:
-    """Adam in the studentized coordinates of a mixture of factor analyzers.
+class AdaUnit:
+    """Adam in the frame coordinates of a mixture of factor analyzers.
 
     Args:
-        params: an :class:`~studentizedadam.MFA` module or a dict with tensors ``a`` (C,), ``mu`` (C,d),
+        params: an :class:`~adaunit.MFA` module or a dict with tensors ``a`` (C,), ``mu`` (C,d),
             ``L`` (C,d,k) and ``e`` (C,d) (log unique standard deviations) that require gradients.
         lr: step size; every entry of a step moves by at most about ``lr`` unique standard deviations.
         betas, eps: Adam's moment rates and damping.
@@ -201,7 +201,7 @@ class GSGDN(_GraphOpt):
 
 #: names accepted by :func:`make_optimizer` and what they are
 OPTIMIZERS = {
-    'ours': 'StudentizedAdam (unique standard deviations as units, mean along unique and factor directions)',
+    'ours': 'AdaUnit (unique standard deviations as units, mean along unique and factor directions)',
     'adam': 'Adam', 'rmsprop': 'RMSprop', 'sgdm': 'SGD with Nesterov momentum', 'lion': 'Lion',
     'adam_std': 'Adam on standardized data (fixed units, unique directions only)',
     'ours_data': 'ablation: fixed data units instead of sigma',
@@ -235,25 +235,25 @@ def make_optimizer(name, P, lr, data_units=None, graph=False):
     if name == 'lion':
         return Lion(plist, lr=lr)
     if name == 'adam_std':      # Adam on standardized data (fixed global units)
-        return StudentizedAdam(P, lr, units='data', mean_frame='unique', data_units=data_units)
-    if name == 'ours':          # StudentizedAdam
-        return StudentizedAdam(P, lr, units='sigma', mean_frame='gen', load_v='entry', z_v='entry')
+        return AdaUnit(P, lr, units='data', mean_frame='unique', data_units=data_units)
+    if name == 'ours':          # AdaUnit
+        return AdaUnit(P, lr, units='sigma', mean_frame='gen', load_v='entry', z_v='entry')
     if name == 'ours_data':
-        return StudentizedAdam(P, lr, units='data', mean_frame='gen', data_units=data_units)
+        return AdaUnit(P, lr, units='data', mean_frame='gen', data_units=data_units)
     if name == 'ours_tau':
-        return StudentizedAdam(P, lr, units='tau', mean_frame='gen', load_v='entry', z_v='entry')
+        return AdaUnit(P, lr, units='tau', mean_frame='gen', load_v='entry', z_v='entry')
     if name == 'ours_unique':
-        return StudentizedAdam(P, lr, units='sigma', mean_frame='unique')
+        return AdaUnit(P, lr, units='sigma', mean_frame='unique')
     if name == 'ours_row':
-        return StudentizedAdam(P, lr, units='sigma', mean_frame='gen', load_v='row', z_v='scalar')
+        return AdaUnit(P, lr, units='sigma', mean_frame='gen', load_v='row', z_v='scalar')
     if name == 'ours_lf':
-        return StudentizedAdam(P, lr, units='sigma', mean_frame='gen', load_factor=True)
+        return AdaUnit(P, lr, units='sigma', mean_frame='gen', load_factor=True)
     if name == 'ours_lf_unique':
-        return StudentizedAdam(P, lr, units='sigma', mean_frame='unique', load_factor=True)
+        return AdaUnit(P, lr, units='sigma', mean_frame='unique', load_factor=True)
     if name == 'ours_lf_tau':
-        return StudentizedAdam(P, lr, units='tau', mean_frame='gen', load_factor=True)
+        return AdaUnit(P, lr, units='tau', mean_frame='gen', load_factor=True)
     if name == 'ours_lf_row':
-        return StudentizedAdam(P, lr, units='sigma', mean_frame='gen', load_v='row', z_v='scalar', load_factor=True)
+        return AdaUnit(P, lr, units='sigma', mean_frame='gen', load_v='row', z_v='scalar', load_factor=True)
     if name == 'ours_lf_data':
-        return StudentizedAdam(P, lr, units='data', mean_frame='gen', load_factor=True, data_units=data_units)
+        return AdaUnit(P, lr, units='data', mean_frame='gen', load_factor=True, data_units=data_units)
     raise ValueError(name)

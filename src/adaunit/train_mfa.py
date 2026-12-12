@@ -1,11 +1,11 @@
 """Train a mixture of factor analyzers on dequantized images with one optimizer and log the curves to JSON.
 
-    python -m studentizedadam.train_mfa --data mnist --method ours --lr 0.01 --C 20 --k 32 --epochs 2000 \
+    python -m adaunit.train_mfa --data mnist --method ours --lr 0.01 --C 20 --k 32 --epochs 2000 \
         --eval_every 20 --bs 256 --sig_min 0.0011277 --out runs/final/main/mnist/ours.json
 
 Writes <out>.json (arguments, validation/test/train curves in nats per dimension, best epoch) and <out>.pt (the
 fitted parameters), and <out>_best.pt (the parameters at the epoch with the best validation likelihood). Methods: see
-studentizedadam.optim.OPTIMIZERS, plus 'em' (full-batch EM) and 'oem' (online EM, --lr is the exponent alpha of the
+adaunit.optim.OPTIMIZERS, plus 'em' (full-batch EM) and 'oem' (online EM, --lr is the exponent alpha of the
 step sizes (t+1)^-alpha). --init kmeans (default) is the start of the main experiments; --init ppca starts every
 component from the probabilistic PCA of its k-means cluster. --scale_range r multiplies pixel i by 10^{u_i},
 u_i ~ U[-r, r]; the start, the floor and the reported likelihood are carried to the new units.

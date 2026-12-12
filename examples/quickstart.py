@@ -1,11 +1,11 @@
 """Quick start (CPU, about a minute): fit a mixture of factor analyzers to data whose variables live on very
-different scales, with Adam and with StudentizedAdam, from the same initialization and the same minibatches.
+different scales, with Adam and with AdaUnit, from the same initialization and the same minibatches.
 
     python examples/quickstart.py
 """
 import torch
 
-from studentizedadam import MFA, StudentizedAdam
+from adaunit import MFA, AdaUnit
 
 torch.manual_seed(0)
 torch.set_default_dtype(torch.float64)
@@ -39,7 +39,7 @@ def fit(make_opt, steps=2000, bs=256):
 
 
 nll_adam, _ = fit(lambda m: torch.optim.Adam(m.parameters(), lr=3e-3))
-nll_ours, model = fit(lambda m: StudentizedAdam(m, lr=1e-2))
+nll_ours, model = fit(lambda m: AdaUnit(m, lr=1e-2))
 with torch.no_grad():
     best = -torch.distributions.MixtureSameFamily(
         torch.distributions.Categorical(torch.ones(C)),
@@ -47,5 +47,5 @@ with torch.no_grad():
     ).log_prob(Xte).mean().item() / d
 print(f'test NLL per dimension  planted model {best:8.4f}')
 print(f'                        Adam          {nll_adam:8.4f}')
-print(f'                        StudentizedAdam {nll_ours:6.4f}')
+print(f'                        AdaUnit       {nll_ours:8.4f}')
 print('fitted unique standard deviations span', f'{model.unique_std().min():.1e} ... {model.unique_std().max():.1e}')

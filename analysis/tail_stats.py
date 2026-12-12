@@ -8,9 +8,9 @@ import numpy as np
 import torch, torchvision
 
 sys.path.insert(0, '../src')
-from studentizedadam.mfa import mfa_loglik
+from adaunit.mfa import mfa_loglik
 
-DATA = os.environ.get('STUDENTIZEDADAM_DATA', '../data')
+DATA = os.environ.get('ADAUNIT_DATA', '../data')
 METHODS = ['adam', 'rmsprop', 'lion', 'sgdm', 'adam_std', 'oem', 'em', 'ours']
 L2, L256 = math.log(2), math.log(256)
 

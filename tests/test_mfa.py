@@ -3,7 +3,7 @@ import math
 
 import torch
 
-from studentizedadam import MFA, communalities, comp_logpdf, mfa_loglik, partial_std
+from adaunit import MFA, communalities, comp_logpdf, mfa_loglik, partial_std
 
 torch.set_default_dtype(torch.float64)
 
