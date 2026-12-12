@@ -73,7 +73,7 @@ def main():
         b = [R[ds, m]['bpd'] for m in GRAD if R[ds, m] and R[ds, m]['bpd'] is not None]
         if o and o['bpd'] is not None and b:
             g = 100 * (min(b) - o['bpd']) / min(b)
-            red.append(f'{g:+.1f}\\%')
+            red.append(f'\\gainval{{{g:+.1f}\\%}}' if g > 0 else f'{{\\color{{gray}}$-${-g:.1f}\\%}}')
             mac.append(f'\\newcommand{{\\PpcaGainGrad{KEY[ds]}}}{{{g:.1f}}}')
         else:
             red.append('--')
