@@ -108,6 +108,32 @@ def main():
             mac.append(f'\\newcommand{{\\PpcaVsEm{KEY[ds]}}}{{{ve:.1f}}}')
         else:
             mac.append(f'\\newcommand{{\\PpcaVsEm{KEY[ds]}}}{{\\textbf{{??}}}}')
+    # summary macros for the appendix sentence (\PpcaAppText in results_text.tex)
+    b = lambda ds, m: R[ds, m]['bpd'] if R[ds, m] and R[ds, m]['bpd'] is not None else None
+    four = ['mnist', 'fmnist', 'kmnist', 'usps']
+    gains = [100 * (min(b(ds, m) for m in GRAD if b(ds, m) is not None) - b(ds, 'ours')) / min(
+        b(ds, m) for m in GRAD if b(ds, m) is not None) for ds in four]
+    mac.append(f'\\newcommand{{\\PpcaGainGradMin}}{{{min(gains):.1f}}}')
+    mac.append(f'\\newcommand{{\\PpcaGainGradMax}}{{{max(gains):.1f}}}')
+    gap = lambda ds: 100 * (b(ds, 'ours') - b(ds, 'em')) / b(ds, 'em')       # > 0: EM better
+    mac.append(f"\\newcommand{{\\PpcaEmGapNatural}}{{{max(gap('cifar10g'), gap('svhng')):.1f}}}")
+    mac.append(f"\\newcommand{{\\PpcaEmGapMax}}{{{max(gap(ds) for ds in ['fmnist', 'kmnist', 'cifar10g', 'svhng']):.1f}}}")
+    tie = max(abs(100 * (b(ds, 'ours') - b(ds, 'rmsprop')) / b(ds, 'rmsprop')) for ds in ['cifar10g', 'svhng'])
+    mac.append(f'\\newcommand{{\\PpcaRmspropTieNatural}}{{{tie:.1f}}}')
+    k = K['mnist', 'ours']
+    mac.append(f"\\newcommand{{\\PpcaLossOursMnist}}{{{100 * (b('mnist', 'ours') - k['bpd']) / k['bpd']:.1f}}}")
+    # live components (weight above 1e-3) at the end of the main runs (shared start), from the saved parameters
+    for ds, key in [('cifar10g', 'CifarG'), ('svhng', 'SvhnG')]:
+        for m, tag in [('ours', 'Ours'), ('em', 'Em')]:
+            p = f'results/raw/params/main/{ds}/{m}.pt'          # fitted parameters (not shipped with the repository)
+            n = None
+            if os.path.exists(p):
+                from ptload import load as ptl
+                a = np.asarray(ptl(p)['a'], np.float64)
+                pi = np.exp(a - a.max())
+                pi /= pi.sum()
+                n = int((pi > 1e-3).sum())
+            mac.append(f'\\newcommand{{\\MainLive{tag}{key}}}{{{QQ if n is None else n}}}')
     open('out/ppca_rows.tex', 'w').write('\n'.join(rows) + '\n')
     open('out/ppca_macros.tex', 'w').write('\n'.join(mac) + '\n')
     for ds, name in DATASETS:

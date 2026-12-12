@@ -91,35 +91,53 @@ def time_to_target(ds):
     return dict(base=best[0], target=best[1], base_ep=best[2], ours_ep=reach[0] if reach else None)
 
 
-ABL = [('ours', 'main', r'\our{}'), ('ours_unique', 'ablation', r'no factor directions ($\zeta=0$)'),
-       ('ours_data', 'ablation', r'data units instead of $\sigma$'), ('ours_row', 'ablation', r'rotation-invariant moments'),
-       ('ours_tau', 'ablation', r'partial units $\tau$')]
+ABL = [('ours', r'\our{}'), ('ours_unique', r'without directions $\zeta$'),
+       ('ours_data', r'fixed data units'), ('ours_row', r'rotation-inv.\ moments'),
+       ('ours_tau', r'partial units $\tau$')]
+ABL_SETS = [('mnist', 'final/ablation'), ('fmnist', 'final/ablation'), ('kmnist', 'v2_kmeans/ablation'),
+            ('cifar10g', 'v2_kmeans/ablation')]   # MNIST/Fashion: first round; KMNIST/CIFAR-10: second round
 
 
 def ablation_rows():
-    """Rows of the ablation table (MNIST, Fashion-MNIST): bpd and change against ours."""
-    rows = []
-    ref = {ds: load('main', ds, 'ours') for ds in ('mnist', 'fmnist')}
-    for i, (m, tag, name) in enumerate(ABL):
+    """Rows of the ablation table (MNIST, Fashion-MNIST, KMNIST, CIFAR-10 gray): first row the test bpd of ours (run of
+    Table 2), then the relative change of every variant against it (positive: worse); more than 3% worse in red.
+    Returns macros \\AblData<Set> (change of the data-units variant, percent)."""
+    rows, mac = [], []
+    ref = {ds: load('main', ds, 'ours') for ds, _ in ABL_SETS}
+    key = {'mnist': 'Mnist', 'fmnist': 'Fmnist', 'kmnist': 'Kmnist', 'cifar10g': 'CifarG'}
+    others = []
+    for i, (m, name) in enumerate(ABL):
         cells = []
-        for ds in ('mnist', 'fmnist'):
-            v = load(tag, ds, m)
-            if v is None:
+        for ds, tag in ABL_SETS:
+            if m == 'ours':
+                cells.append(f"{ref[ds]['bpd']:.3f}")
+                continue
+            p = f'results/raw/{tag}/{ds}/{m}.json'
+            run = runlog.read(p) if os.path.exists(p) else None
+            if run is None:
                 cells.append('--')
-            elif v['bpd'] is None:
+                continue
+            if run['best'] is None:
                 cells.append('\\textit{diverged}')
+                continue
+            v = runlog.bpd(run['best']['test'])
+            ch = 100 * (v - ref[ds]['bpd']) / ref[ds]['bpd']
+            c = f'+{ch:.1f}\\%' if ch >= 0.05 else ('0.0\\%' if ch > -0.05 else f'$-${-ch:.1f}\\%')
+            c = f'\\failval{{{c}}}' if ch > 3 else c
+            if runlog.div_epoch(run) is not None:
+                c += '$^{\\ddagger}$'
+            cells.append(c)
+            if m == 'ours_data':
+                mac.append(f'\\newcommand{{\\AblData{key[ds]}}}{{{ch:.1f}}}')
             else:
-                c = f"{v['bpd']:.3f}"
-                if v['status'].startswith('diverged'):
-                    c += '$^{\\ddagger}$'
-                if m != 'ours' and ref[ds] and ref[ds]['bpd'] is not None:
-                    ch = 100 * (v['bpd'] - ref[ds]['bpd']) / ref[ds]['bpd']
-                    cs = (f'+{ch:.1f}' if ch >= 0 else f'$-${-ch:.1f}')
-                    c += f" \\,{{\\color{{gray}}\\scriptsize({cs}\\%)}}"
-                cells.append(c)
-        bg = 'oursbg' if m == 'ours' else ('zebrabg' if i % 2 == 0 else 'otherbg')
+                others.append(abs(ch))
+        bg = 'oursbg' if m == 'ours' else ('otherbg' if i % 2 == 1 else 'zebrabg')
         rows.append(f"\\rowcolor{{{bg}}} {name} & " + ' & '.join(cells) + '\\\\')
+        if m == 'ours':
+            rows.append('\\midrule')
+    mac.append(f'\\newcommand{{\\AblOtherMax}}{{{max(others):.1f}}}')
     open(f'{OUT}/ablation_rows.tex', 'w').write('\n'.join(rows) + '\n')
+    return mac
 
 
 def units_rows():
@@ -166,7 +184,7 @@ def fmt_R(r):
 
 
 def main():
-    ablation_rows()
+    amac = ablation_rows()
     umac = units_rows()
     res = collect()
     g = gains(res)
@@ -205,7 +223,7 @@ def main():
     open(f'{OUT}/results_table_rows.tex', 'w').write('\n'.join(rows) + '\n')
     open(f'{OUT}/results_table_cols.tex', 'w').write(' & '.join(n for _, n in DATASETS) + '\n')
     words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six']
-    mac = list(umac)
+    mac = list(umac) + amac
     for name, gd in (('', g), ('Grad', gg), ('EM', ge)):
         dv = [v['gain'] for v in gd.values() if v is not None]
         if dv:

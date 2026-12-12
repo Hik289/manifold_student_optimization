@@ -51,7 +51,10 @@ def main():
             o = val(ds, 'ours', k)
             b = [v for v in (val(ds, 'rmsprop', k), val(ds, 'adam_std', k)) if v is not None]
             txt = f'{100 * (min(b) - o) / min(b):.1f}' if o is not None and b else '\\textbf{??}'
+            txt = '0.0' if txt == '-0.0' else txt
             mac.append(f'\\newcommand{{\\KGain{key}{WORD[k]}}}{{{txt}}}')
+    e, o = val('kmnist', 'em', 64), val('kmnist', 'ours', 64)
+    mac.append(f'\\newcommand{{\\KEmLeadKmnistSixtyFour}}{{{100 * (o - e) / o:.1f}}}')
     axs[0].set_ylabel('test bits / dim.')
     h, l = axs[0].get_legend_handles_labels()
     fig.legend(h, l, loc='upper center', ncol=len(l), bbox_to_anchor=(0.5, 1.12), fontsize=6.4, handlelength=1.6,

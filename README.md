@@ -168,6 +168,24 @@ needs a full pass over the data per step and overfits MNIST, and online EM diver
 </p>
 <p align="center"><i><b>Figure 6.</b> Step sizes on MNIST: test bits per dimension after 2000 epochs from η/10 to 10η around the selected step size η of every gradient method (rings). Triangles: above the axis; crosses: diverged. Over the whole sweep the best baseline, Adam on standardized data at 3.706, stays 5.0% above StudentizedAdam at its selected step size (3.521).</i></p>
 
+<p align="center"><b>Table 2.</b> Ablations: test bits per dimension of StudentizedAdam (first row) and change of each variant against it (positive: worse).</p>
+
+| Variant | MNIST | Fashion-MNIST | KMNIST | CIFAR-10 (gray) |
+| :-- | :-: | :-: | :-: | :-: |
+| **StudentizedAdam** | **3.521** | **4.696** | **5.953** | **6.667** |
+| without the factor directions $`\zeta`$ of the mean | +0.4% | −0.1% | 0.0% | 0.0% |
+| fixed data units instead of $`\sigma`$ | **+5.6%** | **+5.1%** | **+3.4%** | +0.4% |
+| rotation-invariant second moments | 0.0% | +0.2% | +0.2% | 0.0% |
+| partial units $`\tau`$ | +0.3% | +0.1% | −0.1% | 0.0% |
+
+Measuring the steps in fixed units of the data instead of the current unique standard deviations loses most of the gain
+wherever the units ratio is large; the other design choices change the likelihood by at most 0.4%.
+
+<p align="center">
+  <img src="assets/results/number_of_factors.png" width="62%" alt="Test bits per dimension against the number of factors per component on MNIST and KMNIST">
+</p>
+<p align="center"><i><b>Figure 7.</b> Number of factors per component on MNIST and KMNIST (2000 epochs each). StudentizedAdam is the best gradient method at every k, and its lead grows with k (MNIST: from 0.3% at k=8 to 5.6% at k=64).</i></p>
+
 ## 💻 Installation
 
 StudentizedAdam needs Python 3.10 or newer and PyTorch 2.1 or newer.
@@ -254,7 +272,7 @@ several jobs at a time per GPU, and writes one JSON record (arguments and curves
 
 ```bash
 bash scripts/reproduce.sh main     --gpus 0,1 --per-gpu 4   # Table 1: 6 data sets x 9 optimizers
-bash scripts/reproduce.sh ablation --gpus 0,1               # ablations on MNIST and Fashion-MNIST
+bash scripts/reproduce.sh ablation --gpus 0,1               # ablations on MNIST, Fashion-MNIST, KMNIST, CIFAR-10
 bash scripts/reproduce.sh units    --gpus 0,1               # MNIST with pixels rescaled by 10^U(-r, r)
 bash scripts/reproduce.sh lr       --gpus 0,1               # step sizes eta/10 ... 10 eta around the selected ones
 bash scripts/reproduce.sh k        --gpus 0,1               # k in {8, 16, 64} factors per component
