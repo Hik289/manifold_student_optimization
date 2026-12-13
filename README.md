@@ -29,7 +29,7 @@
 
 <div align="center">
 
-<sub><b>Figure 1. One iteration of AdaUnit.</b> Adam steps in the local units of the model and the frame map $`J_t`$ carries the step back (top center); in these units the Fisher information of the mean, $`(I+B_tB_t^\top)^{-1}`$, contains no $`\sigma_i`$. Boxes: the update on the matrices of one component.</sub>
+<sub><b>Figure 1. One iteration of AdaUnit.</b> Adam steps in the local units of the model and the frame map <i>J<sub>t</sub></i> carries the step back (top center); in these units the Fisher information of the mean, (<i>I</i>&nbsp;+&nbsp;<i>B<sub>t</sub>B<sub>t</sub></i><sup>⊤</sup>)<sup>−1</sup>, contains no <i>σ<sub>i</sub></i>. Boxes: the update on the matrices of one component.</sub>
 
 </div>
 
@@ -134,7 +134,13 @@ identities numerically.
 | **Stationary points** | $`\mathbb E[\gamma_c(x)(x_i-\mu_{c,i})^2]=\bar\gamma_c\Sigma_{c,ii}`$ |
 | **Statistics** | $`\sqrt n\,(\hat h_i^2-h_i^2)\Rightarrow\mathcal N\bigl(0,\,2(1-h_i^2)^2(2h_i^2-1+q_i)\bigr)`$ |
 
-<sub>$`R=\max_i\sigma_i/\min_i\sigma_i`$: units ratio of a component; $`R_{\mathrm{mix}}`$: largest ratio of the unique standard deviations of one variable across components; $`s_j`$: signal-to-noise ratio of factor $`j`$, $`\rho_j^2=s_j/(1+s_j)`$; $`F`$: information in raw coordinates; $`\kappa`$: condition number; $`\hat g`$: frame gradient; $`\phi_{D,c}`$: change of units $`x\mapsto Dx+c`$; $`T_{\mathrm{raw}},T_{\mathrm{frame}}`$: steps of raw and frame sign descent from a start $`\Delta`$ standard deviations and $`U`$ log units away; $`\gamma_c`$: responsibility of component $`c`$; $`q_i\ge1`$: the unit-free price of estimating the factors.</sub>
+**Notation.** $`R=\max_i\sigma_i/\min_i\sigma_i`$ is the units ratio of a component and $`R_{\mathrm{mix}}`$ the
+largest ratio of the unique standard deviations of one variable across components; $`s_j`$ is the signal-to-noise ratio
+of factor $`j`$ and $`\rho_j^2=s_j/(1+s_j)`$. $`F`$ is the information in raw coordinates, $`\kappa`$ a condition number,
+$`\hat g`$ the frame gradient, $`\phi_{D,c}`$ the change of units $`x\mapsto Dx+c`$ and $`\gamma_c`$ the
+responsibility of component $`c`$. $`T_{\mathrm{raw}}`$ and $`T_{\mathrm{frame}}`$ count the steps of raw and frame sign
+descent from a start $`\Delta`$ standard deviations and $`U`$ log units away, and $`q_i\ge1`$ is the unit-free price of
+estimating the factors.
 
 ## 📊 Results
 
@@ -147,7 +153,7 @@ validation likelihood.
 
 <div align="center">
 
-<sub><b>Table 1. Test negative log-likelihood</b> in bits per dimension (lower is better). First row: units ratio $`R`$ of the median component of the EM fit. Gain: reduction against the best other gradient method. Bold: best gradient method. ‡: best epoch of a run that diverged later.</sub>
+<sub><b>Table 1. Test negative log-likelihood</b> in bits per dimension (lower is better). First row: units ratio <i>R</i> of the median component of the EM fit. Gain: reduction against the best other gradient method. Bold: best gradient method. ‡: best epoch of a run that diverged later.</sub>
 
 </div>
 
@@ -211,7 +217,7 @@ while that of AdaUnit does not change (Figure 5d).
 
 <div align="center">
 
-<sub><b>Figure 5. Units.</b> (a–c) Planted factor models: excess loss against the units ratio $`R`$ of one component, the units ratio $`R_{\mathrm{mix}}`$ between two components and the communality $`h^2`$; strong factors slow every method without latent mixing. (d) MNIST with pixel $`i`$ multiplied by $`10^{u_i}`$, $`u_i\sim\mathrm U[-r,r]`$, from the same start in the new units; squares: diverged.</sub>
+<sub><b>Figure 5. Units.</b> (a–c) Planted factor models: excess loss against the units ratio <i>R</i> of one component, the units ratio <i>R</i><sub>mix</sub> between two components and the communality <i>h</i><sup>2</sup>; strong factors slow every method without latent mixing. (d) MNIST with every pixel multiplied by its own random factor 10<sup><i>u</i></sup>, <i>u</i>&nbsp;~&nbsp;U[−<i>r</i>,&nbsp;<i>r</i>], from the same start in the new units; squares: diverged.</sub>
 
 </div>
 
@@ -243,7 +249,7 @@ other design choices change it by 0.4% or less (Table 2).
 
 <div align="center">
 
-<sub><b>Figure 6. Step sizes on MNIST.</b> Test bits per dimension after 2000 epochs from $`\eta/10`$ to $`10\eta`$ around the selected step size $`\eta`$ of every gradient method (rings). Triangles: above the plotted range; open square: diverged; EM and online EM have no step size (lines). Over the whole sweep the best baseline, Adam on standardized data at 3.706, stays 5.0% above AdaUnit at its selected step size (3.521).</sub>
+<sub><b>Figure 6. Step sizes on MNIST.</b> Test bits per dimension after 2000 epochs from <i>η</i>/10 to 10<i>η</i> around the selected step size <i>η</i> of every gradient method (rings). Triangles: above the plotted range; open square: diverged; EM and online EM have no step size (lines). Over the whole sweep the best baseline, Adam on standardized data at 3.706, stays 5.0% above AdaUnit at its selected step size (3.521).</sub>
 
 </div>
 
@@ -253,7 +259,7 @@ other design choices change it by 0.4% or less (Table 2).
 
 <div align="center">
 
-<sub><b>Figure 7. Number of factors per component</b> on MNIST and KMNIST (2000 epochs each). AdaUnit is the best gradient method at every $`k`$ but ties on KMNIST with eight factors, and its lead grows with $`k`$: on MNIST from 0.3% at $`k=8`$ to 5.6% at $`k=64`$.</sub>
+<sub><b>Figure 7. Number of factors per component</b> on MNIST and KMNIST (2000 epochs each). AdaUnit is the best gradient method at every <i>k</i> but ties on KMNIST with eight factors, and its lead grows with <i>k</i>: on MNIST from 0.3% at <i>k</i>&nbsp;=&nbsp;8 to 5.6% at <i>k</i>&nbsp;=&nbsp;64.</sub>
 
 </div>
 
