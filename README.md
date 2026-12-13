@@ -46,9 +46,9 @@
 ## 🧩 Method
 
 <p align="center">
-  <img src="assets/adaunit_overview.png" width="100%" alt="One AdaUnit iteration on a factor-analyzer component: the frame gradient, the Adam moments in frame coordinates and the step in units of the current unique standard deviations; below, the unique standard deviations of one MNIST component, one step of Adam and of AdaUnit measured in standard deviations, and the guarantees of the method">
+  <img src="assets/adaunit_overview.png" width="100%" alt="One AdaUnit iteration on a factor-analyzer component. Top center: the frame gradient carries the gradient into the local units of the model, Adam steps there, and the frame map carries the step back; below it, the Fisher information of the mean in raw coordinates and, free of the unique standard deviations, in frame coordinates. Boxes: the uniqueness frame B = S^-1 Lambda, the gradient pullback, the frame map and block split, the latent mean gradient, Adam in the uniqueness frame for all four blocks, the Adam direction and update of the loadings, and the updates of the mean and of the log scales with their floor.">
 </p>
-<p align="center"><i><b>Figure 2.</b> One AdaUnit iteration on a factor-analyzer component. Top: frame gradient (1), Adam moments in frame coordinates (2) and a step in units of the current unique standard deviations (3). Bottom: the unique standard deviations of one MNIST component, one step of Adam and of AdaUnit in units of those standard deviations, and the guarantees of the method.</i></p>
+<p align="center"><i><b>Figure 2. One iteration of AdaUnit.</b> Top center: Adam steps in the local units of the model and the frame map J carries the step back; in these units the Fisher information of the mean, (I + BBᵀ)⁻¹, contains no unique standard deviation. Boxes: the update on the matrices of one component, from the standardized loadings B = S⁻¹Λ to the new loadings, mean and log scales.</i></p>
 
 **The model.** A factor analyzer with $`k<d`$ factors has mean $`\mu`$, loadings $`\Lambda\in\mathbb R^{d\times k}`$
 and log unique standard deviations $`e`$, with $`S=\mathrm{diag}(e^{e})`$ and covariance $`\Sigma=\Lambda\Lambda^\top+S^2`$.
